@@ -1689,11 +1689,10 @@ void PetWidget::updateInputMask()
         setMask(QBitmap::fromImage(image.createAlphaMask(Qt::ThresholdAlphaDither)));
         return;
     }
-    for (int y = 0; y < image.height(); ++y) { // anything visible counts
-        QRgb *line = reinterpret_cast<QRgb *>(image.scanLine(y));
-        for (int x = 0; x < image.width(); ++x)
-            if (qAlpha(line[x]))
-                line[x] = 0xff000000;
+    for (int y = 0; y < image.height(); ++y) { // anything visible counts (from 3% alpha: some packs
+        QRgb *line = reinterpret_cast<QRgb *>(image.scanLine(y)); // carry an invisible 1-2 alpha
+        for (int x = 0; x < image.width(); ++x)                   // box from background removal)
+            line[x] = qAlpha(line[x]) >= 8 ? 0xff000000 : 0;
     }
     const QRegion drawn(QBitmap::fromImage(image.createAlphaMask(Qt::ThresholdAlphaDither)));
     const int grow = 4;

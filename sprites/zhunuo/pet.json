@@ -39,7 +39,7 @@
     "avatar": "idle_sit",
     "actions": {
         "walk": {
-            "fps": 12.38
+            "fps": 11.0
         }
     }
 }

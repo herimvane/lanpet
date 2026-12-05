@@ -3,9 +3,7 @@
 ## v1.1.0（2026-12-05）
 
 - **两只传说宠物**（写实画风）：芋圆，胖乎乎的蓝灰小猫，琥珀眼、圆脸、粗尾巴；麦饼，胖乎乎的奶油金小狗，烤麦色垂耳、短翘尾。各 34 个动作齐全，没有配饰（设定和提示词见 docs/yuyuan-*.md、docs/maibing-*.md）。
-- **新的稀有宠物苔团**：爱探头的小雪貂，和夜豆、榛粒同一种墨色剪影画风，贴地的长身体、短爪、小圆耳和弯弯的长尾巴。34 个动作齐全，没有配饰（设定见 [docs/taituan-style.md](docs/taituan-style.md)，提示词见 [docs/taituan-prompts.md](docs/taituan-prompts.md)）。
 - **两只新的内置宠物**：绵卷，好奇又慢半拍的垂耳小绵羊，奶白卷毛、燕麦色脸和短分趾蹄（设定见 [docs/mianjuan-style.md](docs/mianjuan-style.md)，提示词见 [docs/mianjuan-prompts.md](docs/mianjuan-prompts.md)）；栗墩，安静认真的小棕熊，栗棕身体、饼干色口鼻和宽熊掌（设定见 [docs/lidun-style.md](docs/lidun-style.md)，提示词见 [docs/lidun-prompts.md](docs/lidun-prompts.md)）。两只都是 34 个动作齐全，没有配饰。
-- **新的内置宠物榛粒**：安静的细长腿小黑狗，和夜豆同一种墨色剪影画风，正面是两枚奶白大圆眼，侧面是细长犬吻和折耳。34 个动作齐全，没有配饰（设定见 [docs/zhenli-style.md](docs/zhenli-style.md)，提示词见 [docs/zhenli-prompts.md](docs/zhenli-prompts.md)）。
 - **新的内置宠物橘尾**：安静好奇的小赤狐，柿子橙毛色、奶白胸口和白尾尖，34 个动作齐全（设定见 [docs/juwei-style.md](docs/juwei-style.md)，生图提示词见 [docs/juwei-prompts.md](docs/juwei-prompts.md)）。之后的新宠物不再加围巾、领巾等配饰（设计规范已更新）。
 - **新的内置宠物夜豆**：安静又好奇的小黑猫，奶白大眼睛、灰绿耳朵、贴地的细长尾巴。先放入 13 个动作（必需动作齐全，另有走路、蹭蹭、击掌），其余动作暂时用相近动作代替，后续补齐（生图提示词见 [docs/yedou-prompts.md](docs/yedou-prompts.md)）。
 - **换个宠物**窗口重做：宠物多了也好找——左边四列宠物格子（可搜索、可滚动），右边大预览和介绍。新参数 `--render-pet-picker`。

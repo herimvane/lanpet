@@ -13,7 +13,7 @@
     },
     "actions": {
         "walk": {
-            "fps": 11.25
+            "fps": 10.0
         },
         "walk_note": {
             "fps": 10
