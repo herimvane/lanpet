@@ -2,7 +2,7 @@
 
 ## v1.1.0（2026-12-05）
 
-- **两只传说宠物**（写实画风）：芋圆，胖乎乎的蓝灰小猫，琥珀眼、圆脸、粗尾巴；麦饼，胖乎乎的奶油金小狗，烤麦色垂耳、短翘尾。各 34 个动作齐全，没有配饰（设定和提示词见 docs/yuyuan-*.md、docs/maibing-*.md）。
+- **两只写实画风的新宠物**：芋圆，胖乎乎的蓝灰小猫，琥珀眼、圆脸、粗尾巴；麦饼，胖乎乎的奶油金小狗，烤麦色垂耳、短翘尾。各 34 个动作齐全，没有配饰（设定和提示词见 docs/yuyuan-*.md、docs/maibing-*.md）。
 - **两只新的内置宠物**：绵卷，好奇又慢半拍的垂耳小绵羊，奶白卷毛、燕麦色脸和短分趾蹄（设定见 [docs/mianjuan-style.md](docs/mianjuan-style.md)，提示词见 [docs/mianjuan-prompts.md](docs/mianjuan-prompts.md)）；栗墩，安静认真的小棕熊，栗棕身体、饼干色口鼻和宽熊掌（设定见 [docs/lidun-style.md](docs/lidun-style.md)，提示词见 [docs/lidun-prompts.md](docs/lidun-prompts.md)）。两只都是 34 个动作齐全，没有配饰。
 - **新的内置宠物橘尾**：安静好奇的小赤狐，柿子橙毛色、奶白胸口和白尾尖，34 个动作齐全（设定见 [docs/juwei-style.md](docs/juwei-style.md)，生图提示词见 [docs/juwei-prompts.md](docs/juwei-prompts.md)）。之后的新宠物不再加围巾、领巾等配饰（设计规范已更新）。
 - **新的内置宠物夜豆**：安静又好奇的小黑猫，奶白大眼睛、灰绿耳朵、贴地的细长尾巴。先放入 13 个动作（必需动作齐全，另有走路、蹭蹭、击掌），其余动作暂时用相近动作代替，后续补齐（生图提示词见 [docs/yedou-prompts.md](docs/yedou-prompts.md)）。

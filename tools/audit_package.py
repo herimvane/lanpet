@@ -160,6 +160,11 @@ def kind_of(path):
     return 'windows'
 
 
+# Public addresses that may contain the user name (the GitHub account is the same as the
+# Windows user name); they are removed before looking for the user name.
+PUBLIC = (b'github.com/herimvane/lanpet',)
+
+
 def audit(path, kind=None):
     kind = kind or kind_of(path)
     allowed = [re.compile(a) for a in ALLOWED[kind]]
@@ -183,6 +188,8 @@ def audit(path, kind=None):
             problems.append('%s: not on the list of files for a %s package' % (name, kind))
         data = read()
         low = data.lower()
+        for public in PUBLIC:
+            low = low.replace(public, b'')
         for needle, what in find.items():
             if needle and needle.encode('utf-8') in low or needle.encode('utf-16-le') in low:
                 problems.append('%s: contains the %s ("%s")' % (name, what, needle))
