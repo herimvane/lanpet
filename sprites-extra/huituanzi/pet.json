@@ -1,0 +1,15 @@
+{
+    "format": 1,
+    "id": "huituanzi",
+    "name": "灰团子",
+    "author": "lanpet",
+    "version": "0.1",
+    "description": "由「小橘」改色生成的灰色版本。",
+    "frame": {
+        "size": 512,
+        "feet": 480,
+        "scruff": 75,
+        "halfWidth": 175
+    },
+    "avatar": "idle_sit"
+}

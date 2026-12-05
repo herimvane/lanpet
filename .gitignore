@@ -1,0 +1,14 @@
+# build output and release packages
+/build/
+/build-*/
+/build-*.zip
+/dist/
+*.log
+__pycache__/
+*.pyc
+
+# not part of the public repository: the website (it names a private file server), the promo
+# video project, and the archived window garden
+/site/
+/promo/
+/archive/

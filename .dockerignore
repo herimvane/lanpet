@@ -1,0 +1,14 @@
+# Docker build context for docker/linux/Dockerfile: only what the Linux build needs.
+build
+build-*
+dist
+promo
+site
+sprites-extra
+tests
+.git
+**/__pycache__
+**/*.pyc
+sprites/*/reference*.png
+sprites/*/check*.png
+docs/*.png

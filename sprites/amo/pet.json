@@ -1,0 +1,45 @@
+{
+    "format": 1,
+    "id": "amo",
+    "name": "阿沫",
+    "version": "1.0",
+    "description": "爱用两只小爪捧东西的水獭，系着杏黄色三角领巾。",
+    "frame": {
+        "size": 512,
+        "feet": 480,
+        "scruff": 182,
+        "halfWidth": 191
+    },
+    "anchors": {
+        "spout": [
+            458,
+            414
+        ],
+        "nose": [
+            501,
+            239
+        ],
+        "paw": [
+            439,
+            214
+        ],
+        "cheek": [
+            382,
+            256
+        ],
+        "cheekLeft": [
+            186,
+            256
+        ],
+        "hold": [
+            370,
+            344
+        ]
+    },
+    "avatar": "idle_sit",
+    "actions": {
+        "walk": {
+            "fps": 13.75
+        }
+    }
+}

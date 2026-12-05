@@ -1,0 +1,45 @@
+{
+    "format": 1,
+    "id": "zhunuo",
+    "name": "竹糯",
+    "version": "1.0",
+    "description": "系竹青领巾的大熊猫幼崽，送完便签就一屁股坐下。",
+    "frame": {
+        "size": 512,
+        "feet": 480,
+        "scruff": 308,
+        "halfWidth": 183
+    },
+    "anchors": {
+        "spout": [
+            442,
+            426
+        ],
+        "nose": [
+            477,
+            229
+        ],
+        "paw": [
+            387,
+            277
+        ],
+        "cheek": [
+            386,
+            280
+        ],
+        "cheekLeft": [
+            128,
+            280
+        ],
+        "hold": [
+            329,
+            346
+        ]
+    },
+    "avatar": "idle_sit",
+    "actions": {
+        "walk": {
+            "fps": 12.38
+        }
+    }
+}

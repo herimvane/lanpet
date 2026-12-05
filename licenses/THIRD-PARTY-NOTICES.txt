@@ -1,0 +1,61 @@
+lanpet 第三方组件许可说明 / Third-party notices
+==============================================
+
+lanpet 使用了下列第三方组件。各组件的许可证原文在本文件夹里。
+lanpet uses the third-party components listed below. Their licence texts are in this folder.
+
+
+1. Qt 5（Qt5Core、Qt5Gui、Qt5Network、Qt5Widgets 及其插件）
+---------------------------------------------------------------
+版权：Copyright (C) The Qt Company Ltd. and other contributors.
+许可：GNU Lesser General Public License v3（LGPL-3.0），见 LGPL-3.0.txt；
+      LGPL-3.0 引用了 GNU GPL v3 的条款，原文见 GPL-3.0.txt。
+
+- Windows 版使用 Qt 5.15.2，以动态链接库的形式随包分发（Qt5*.dll，以及
+  platforms、styles、imageformats 文件夹里的插件），没有修改 Qt。你可以用自己编译的、
+  兼容的 Qt 5.15 动态库替换这些文件。
+- Linux 版使用系统自带的 Qt 5 库，不随包分发。
+- Qt 5.15.2 的完整源代码：https://download.qt.io/archive/qt/5.15/5.15.2/single/
+  也可以联系 lanpet 的发布者索取 Qt 源代码的副本。
+
+Qt 5 (Qt5Core, Qt5Gui, Qt5Network, Qt5Widgets and their plugins) is used under the
+GNU LGPL v3 (LGPL-3.0.txt; it incorporates the GNU GPL v3, GPL-3.0.txt). The Windows
+build ships unmodified Qt 5.15.2 as dynamically linked libraries, which you may replace
+with your own compatible build. The Linux build uses the system's Qt 5 libraries.
+Qt 5.15.2 source: https://download.qt.io/archive/qt/5.15/5.15.2/single/
+
+
+2. GCC 运行库（仅 Windows 版：libgcc_s_seh-1.dll、libstdc++-6.dll）
+-------------------------------------------------------------------
+版权：Copyright (C) Free Software Foundation, Inc.
+许可：GNU GPL v3 附加 GCC Runtime Library Exception 3.1，见 GPL-3.0.txt 和
+      GCC-Runtime-Library-Exception-3.1.txt。按照该例外条款，使用 GCC 编译并链接
+      这些运行库的程序不受 GPL 约束。
+
+GCC runtime libraries (Windows build only), GPL-3.0 with the GCC Runtime Library
+Exception 3.1.
+
+
+3. winpthreads（仅 Windows 版：libwinpthread-1.dll）
+-----------------------------------------------------
+版权：Copyright (c) 2011 mingw-w64 project，以及文件中列出的其他作者。
+许可：MIT 风格许可，见 winpthreads-COPYING.txt。
+
+winpthreads from the mingw-w64 project, MIT-style licence (winpthreads-COPYING.txt).
+
+
+4. Monocypher（编译进 lanpet，用于加密通信）
+-------------------------------------------
+版权：Copyright (c) 2017-2019, Loup Vaillant
+许可：BSD-2-Clause 或 CC0-1.0 二选一，见 Monocypher-LICENCE.txt。
+
+Monocypher, compiled into lanpet for encryption; BSD-2-Clause OR CC0-1.0
+(Monocypher-LICENCE.txt).
+
+
+5. Geist 字体（界面字体，随包分发）
+-----------------------------------
+版权：Copyright 2026 The Geist Project Authors (https://github.com/vercel/geist-font)
+许可：SIL Open Font License 1.1，见 Geist-OFL-1.1.txt。
+
+Geist and Geist Mono fonts, SIL Open Font License 1.1 (Geist-OFL-1.1.txt).

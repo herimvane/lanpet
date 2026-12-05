@@ -1,0 +1,10 @@
+{
+    "format": 1,
+    "id": "lier",
+    "name": "栗耳",
+    "version": "1.0",
+    "description": "一立一垂的耳朵，一条雾蓝领巾。栗耳听见动静，停半拍才探头。",
+    "frame": { "size": 512, "feet": 480, "scruff": 302, "halfWidth": 166 },
+    "anchors": { "spout": [413, 434], "nose": [453, 295], "paw": [404, 265], "hold": [309, 366] },
+    "avatar": "idle_sit"
+}

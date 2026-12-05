@@ -1,0 +1,52 @@
+{
+    "format": 1,
+    "id": "juwei",
+    "name": "橘尾",
+    "author": "lanpet",
+    "version": "1.0",
+    "description": "安静好奇的小赤狐，听到动静会先竖起耳朵，再偏头看看。",
+    "frame": {
+        "size": 512,
+        "feet": 480,
+        "scruff": 246,
+        "halfWidth": 157
+    },
+    "actions": {
+        "walk": {
+            "fps": 10
+        },
+        "walk_note": {
+            "fps": 10
+        },
+        "walk_parcel": {
+            "fps": 10
+        }
+    },
+    "anchors": {
+        "nose": [
+            488,
+            302
+        ],
+        "paw": [
+            460,
+            351
+        ],
+        "cheek": [
+            379,
+            285
+        ],
+        "cheekLeft": [
+            129,
+            285
+        ],
+        "spout": [
+            488,
+            418
+        ],
+        "hold": [
+            359,
+            360
+        ]
+    },
+    "avatar": "idle_sit"
+}

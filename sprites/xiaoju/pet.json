@@ -1,0 +1,11 @@
+{
+    "format": 1,
+    "id": "xiaoju",
+    "name": "小橘",
+    "author": "lanpet",
+    "version": "1.0",
+    "description": "橘色虎斑小猫，系着红色小领巾。",
+    "frame": { "size": 512, "feet": 480, "scruff": 75, "halfWidth": 175 },
+    "avatar": "idle_sit",
+    "anchors": { "spout": [432, 414], "nose": [454, 296], "paw": [393, 308], "hold": [347, 363] }
+}

@@ -1,0 +1,44 @@
+{
+    "format": 1,
+    "id": "tuantuan",
+    "name": "团团",
+    "author": "lanpet",
+    "version": "1.0",
+    "description": "大尾巴小熊猫，围着芥末黄小围巾，一受惊就举起双手。",
+    "frame": {
+        "size": 512,
+        "feet": 480,
+        "scruff": 79,
+        "halfWidth": 195
+    },
+    "actions": {
+        "walk": {
+            "fps": 10
+        },
+        "walk_note": {
+            "fps": 10
+        },
+        "walk_parcel": {
+            "fps": 10
+        }
+    },
+    "avatar": "idle_sit",
+    "anchors": {
+        "spout": [
+            471,
+            446
+        ],
+        "nose": [
+            451,
+            320
+        ],
+        "paw": [
+            419,
+            318
+        ],
+        "hold": [
+            354,
+            383
+        ]
+    }
+}

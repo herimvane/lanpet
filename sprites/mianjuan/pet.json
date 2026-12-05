@@ -1,0 +1,52 @@
+{
+    "format": 1,
+    "id": "mianjuan",
+    "name": "绵卷",
+    "author": "lanpet",
+    "version": "1.0",
+    "description": "好奇又慢半拍的小绵羊，听到动静时，两只垂耳会先动一下。",
+    "frame": {
+        "size": 512,
+        "feet": 480,
+        "scruff": 259,
+        "halfWidth": 165
+    },
+    "actions": {
+        "walk": {
+            "fps": 10
+        },
+        "walk_note": {
+            "fps": 10
+        },
+        "walk_parcel": {
+            "fps": 10
+        }
+    },
+    "anchors": {
+        "nose": [
+            488,
+            269
+        ],
+        "paw": [
+            431,
+            359
+        ],
+        "cheek": [
+            346,
+            286
+        ],
+        "cheekLeft": [
+            174,
+            286
+        ],
+        "spout": [
+            419,
+            426
+        ],
+        "hold": [
+            313,
+            359
+        ]
+    },
+    "avatar": "idle_sit"
+}

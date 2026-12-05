@@ -1,0 +1,47 @@
+{
+    "format": 1,
+    "id": "doubao",
+    "name": "豆包",
+    "author": "lanpet",
+    "version": "1.0",
+    "description": "黑柴幼犬，卷尾巴、豆豆眉，开朗又有点憨。",
+    "frame": {
+        "size": 512,
+        "feet": 480,
+        "scruff": 81,
+        "halfWidth": 165
+    },
+    "actions": {
+        "walk": {
+            "fps": 12.0
+        },
+        "walk_note": {
+            "fps": 12.0
+        },
+        "walk_parcel": {
+            "fps": 12.0
+        },
+        "happy": {
+            "fps": 8
+        }
+    },
+    "avatar": "idle_sit",
+    "anchors": {
+        "spout": [
+            423,
+            424
+        ],
+        "nose": [
+            448,
+            319
+        ],
+        "paw": [
+            387,
+            288
+        ],
+        "hold": [
+            341,
+            362
+        ]
+    }
+}

@@ -1,0 +1,52 @@
+{
+    "format": 1,
+    "id": "huzi",
+    "name": "虎子",
+    "author": "lanpet",
+    "version": "1.1",
+    "description": "爱装酷的小白虎，额头有一枚小王字纹，开心时会小吼一声。",
+    "frame": {
+        "size": 512,
+        "feet": 480,
+        "scruff": 291,
+        "halfWidth": 210
+    },
+    "actions": {
+        "walk": {
+            "fps": 11.25
+        },
+        "walk_note": {
+            "fps": 10
+        },
+        "walk_parcel": {
+            "fps": 10
+        }
+    },
+    "anchors": {
+        "spout": [
+            452,
+            418
+        ],
+        "nose": [
+            507,
+            231
+        ],
+        "paw": [
+            445,
+            207
+        ],
+        "cheek": [
+            383,
+            266
+        ],
+        "cheekLeft": [
+            106,
+            266
+        ],
+        "hold": [
+            343,
+            340
+        ]
+    },
+    "avatar": "idle_sit"
+}

@@ -1,0 +1,10 @@
+{
+    "format": 1,
+    "id": "rongli",
+    "name": "绒栗",
+    "version": "1.0",
+    "description": "戴莓紫领结、卷着问号尾巴的小松鼠，热心又有点忘事。",
+    "frame": { "size": 512, "feet": 480, "scruff": 281, "halfWidth": 145 },
+    "anchors": { "spout": [474, 450], "nose": [469, 282], "paw": [403, 229], "cheek": [310, 295], "cheekLeft": [94, 295], "hold": [367, 367] },
+    "avatar": "idle_sit"
+}

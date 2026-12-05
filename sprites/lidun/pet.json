@@ -1,0 +1,52 @@
+{
+    "format": 1,
+    "id": "lidun",
+    "name": "栗墩",
+    "author": "lanpet",
+    "version": "1.0",
+    "description": "安静认真的小棕熊，敲门前会先站稳，再慢慢伸出一只爪。",
+    "frame": {
+        "size": 512,
+        "feet": 480,
+        "scruff": 299,
+        "halfWidth": 172
+    },
+    "actions": {
+        "walk": {
+            "fps": 10
+        },
+        "walk_note": {
+            "fps": 10
+        },
+        "walk_parcel": {
+            "fps": 10
+        }
+    },
+    "anchors": {
+        "nose": [
+            488,
+            257
+        ],
+        "paw": [
+            445,
+            349
+        ],
+        "cheek": [
+            363,
+            274
+        ],
+        "cheekLeft": [
+            148,
+            274
+        ],
+        "spout": [
+            460,
+            385
+        ],
+        "hold": [
+            319,
+            352
+        ]
+    },
+    "avatar": "idle_sit"
+}

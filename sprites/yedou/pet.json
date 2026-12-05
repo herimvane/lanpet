@@ -1,0 +1,52 @@
+{
+    "format": 1,
+    "id": "yedou",
+    "name": "夜豆",
+    "author": "lanpet",
+    "version": "1.1",
+    "description": "安静又好奇的小黑猫，听到动静时，眼睛总比脑袋先转过去。",
+    "frame": {
+        "size": 512,
+        "feet": 480,
+        "scruff": 300,
+        "halfWidth": 150
+    },
+    "actions": {
+        "walk": {
+            "fps": 10
+        },
+        "walk_note": {
+            "fps": 10
+        },
+        "walk_parcel": {
+            "fps": 10
+        }
+    },
+    "anchors": {
+        "nose": [
+            486,
+            279
+        ],
+        "paw": [
+            427,
+            340
+        ],
+        "cheek": [
+            346,
+            277
+        ],
+        "cheekLeft": [
+            142,
+            277
+        ],
+        "hold": [
+            324,
+            390
+        ],
+        "spout": [
+            432,
+            451
+        ]
+    },
+    "avatar": "idle_sit"
+}
