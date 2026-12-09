@@ -40,7 +40,7 @@ ALLOWED = {
              r'assets/(cover\.jpg|lanpet-promo\.mp4)', r'assets/fonts/[\w-]+\.(ttf|txt)',
              r'assets/pets/[\w-]+/\w+\.png', r'downloads/(SHA256SUMS\.txt|ai-pet-brief\.md|lanpet-[\w.-]+)'],
     'source': [r'(CHANGELOG|README)\.md', r'CMakeLists\.txt', r'build-linux\.sh', r'lanpet\.qrc',
-               r'docs/.+', r'licenses/.+', r'sprites/[\w-]+/([\w]+\.png|pet\.json)', r'src/.+',
+               r'assets/emoji/[\w-]+\.(png|json)', r'docs/.+', r'licenses/.+', r'sprites/[\w-]+/([\w]+\.png|pet\.json)', r'src/.+',
                r'tests/.+', r'third_party/.+', r'tools/.+'],
 }
 # Never, whatever the kind.

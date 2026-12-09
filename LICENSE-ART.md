@@ -5,7 +5,8 @@ lanpet 的程序代码以 MIT 许可发布（见 [LICENSE](LICENSE)）。下面�
 
 - `sprites/` 里的全部内置宠物（动作图、设定图）；
 - `sprites-extra/` 里的改色宠物；
-- `docs/` 里的宠物预览图、界面示意图和图标图。
+- `docs/` 里的宠物预览图、界面示意图和图标图；
+- `assets/emoji/` 里的聊天表情。
 
 你可以复制、分发、修改、二次创作这些素材，包括用于商业目的，只要注明出处，例如：
 
@@ -21,7 +22,7 @@ lanpet 的程序代码以 MIT 许可发布（见 [LICENSE](LICENSE)）。下面�
 ---
 
 The lanpet source code is released under the MIT License ([LICENSE](LICENSE)). The pet art in
-`sprites/`, `sprites-extra/` and the images in `docs/` are released under the
+`sprites/`, `sprites-extra/`, the chat emoji in `assets/emoji/` and the images in `docs/` are released under the
 **Creative Commons Attribution 4.0 International License (CC BY 4.0)**:
 https://creativecommons.org/licenses/by/4.0/ . They were made with AI image-generation tools
 from the specs and prompts in `docs/`, then selected and edited by hand.

@@ -4,7 +4,7 @@
 
 - **只想把一个文件交给 AI 就开工**：用 [ai-pet-brief.md](ai-pet-brief.md)（本文档和 pet-pack.md 的精简合集，带任务单和工作流程）。改了本文档的规则，要同步改它。
 - 技术格式（文件怎么放、pet.json 每个字段）见 [pet-pack.md](pet-pack.md)。
-- 现有宠物的生图提示词是范例：[小橘](xiaoju-prompts.md)、[豆包](doubao-prompts.md)、[虎子](huzi-prompts.md)（另有[设定说明](huzi-style.md)）、[团团](tuantuan-prompts.md)、[栗耳](lier-prompts.md)、[阿沫](amo-prompts.md)、[绒栗](rongli-prompts.md)（另有[设定说明](rongli-style.md)）、[竹糯](zhunuo-prompts.md)（另有[设定说明](zhunuo-style.md)）、[夜豆](yedou-prompts.md)、[橘尾](juwei-prompts.md)（另有[设定说明](juwei-style.md)）、[绵卷](mianjuan-prompts.md)（另有[设定说明](mianjuan-style.md)）、[栗墩](lidun-prompts.md)（另有[设定说明](lidun-style.md)）、写实画风的[芋圆](yuyuan-prompts.md)（另有[设定说明](yuyuan-style.md)）和[麦饼](maibing-prompts.md)（另有[设定说明](maibing-style.md)）。虎子（新版）和后几只的提示词是按本规范从头写的，最接近现在的要求（每条都写明画布尺寸、脚底线和接触点坐标），新角色建议照它改写。
+- 现有宠物的生图提示词是范例：[小橘](xiaoju-prompts.md)、[豆包](doubao-prompts.md)、[虎子](huzi-prompts.md)（另有[设定说明](huzi-style.md)）、[团团](tuantuan-prompts.md)、[栗耳](lier-prompts.md)、[阿沫](amo-prompts.md)、[绒栗](rongli-prompts.md)（另有[设定说明](rongli-style.md)）、[竹糯](zhunuo-prompts.md)（另有[设定说明](zhunuo-style.md)）、[夜豆](yedou-prompts.md)、[橘尾](juwei-prompts.md)（另有[设定说明](juwei-style.md)）、[绵卷](mianjuan-prompts.md)（另有[设定说明](mianjuan-style.md)）和[栗墩](lidun-prompts.md)（另有[设定说明](lidun-style.md)）。虎子（新版）和后几只的提示词是按本规范从头写的，最接近现在的要求（每条都写明画布尺寸、脚底线和接触点坐标），新角色建议照它改写。
 
 **给 AI 的总要求**：先读完整份文档，再开始。"必须"是硬性要求，做不到要说明原因，不能悄悄放过；"建议"可以按角色调整。
 

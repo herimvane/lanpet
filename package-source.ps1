@@ -9,7 +9,7 @@ $out = Join-Path $dist "lanpet-source.tar.gz"
 if (Test-Path $out) { Remove-Item $out -Force }
 
 $items = "CHANGELOG.md", "CMakeLists.txt", "README.md", "build-linux.sh", "lanpet.qrc",
-         "docs", "licenses", "sprites", "src", "tests", "third_party", "tools"
+         "assets", "docs", "licenses", "sprites", "src", "tests", "third_party", "tools"
 foreach ($i in $items) {
     if (-not (Test-Path (Join-Path $root $i))) { Write-Error "missing: $i"; exit 1 }
 }

@@ -1,0 +1,165 @@
+{
+ "name": "暖黄圆脸",
+ "emoji": [
+  {
+   "id": "wave",
+   "label": "你好"
+  },
+  {
+   "id": "got-it",
+   "label": "收到"
+  },
+  {
+   "id": "thanks",
+   "label": "谢谢"
+  },
+  {
+   "id": "thumbs-up",
+   "label": "点赞"
+  },
+  {
+   "id": "laugh",
+   "label": "大笑"
+  },
+  {
+   "id": "love",
+   "label": "喜欢"
+  },
+  {
+   "id": "surprised",
+   "label": "惊讶"
+  },
+  {
+   "id": "confused",
+   "label": "疑惑"
+  },
+  {
+   "id": "sad",
+   "label": "难过"
+  },
+  {
+   "id": "angry",
+   "label": "生气"
+  },
+  {
+   "id": "embarrassed",
+   "label": "尴尬"
+  },
+  {
+   "id": "speechless",
+   "label": "无语"
+  },
+  {
+   "id": "good-night",
+   "label": "晚安"
+  },
+  {
+   "id": "peek",
+   "label": "偷看"
+  },
+  {
+   "id": "cheer",
+   "label": "加油"
+  },
+  {
+   "id": "sigh",
+   "label": "叹气"
+  },
+  {
+   "id": "wait",
+   "label": "稍等"
+  },
+  {
+   "id": "knock",
+   "label": "在吗"
+  },
+  {
+   "id": "sorry",
+   "label": "抱歉"
+  },
+  {
+   "id": "ok",
+   "label": "没问题"
+  },
+  {
+   "id": "hard-work",
+   "label": "辛苦了"
+  },
+  {
+   "id": "busy",
+   "label": "忙着呢"
+  },
+  {
+   "id": "on-my-way",
+   "label": "马上到"
+  },
+  {
+   "id": "off-work",
+   "label": "下班啦"
+  },
+  {
+   "id": "good-morning",
+   "label": "早安"
+  },
+  {
+   "id": "meal-time",
+   "label": "开饭啦"
+  },
+  {
+   "id": "thinking",
+   "label": "让我想想"
+  },
+  {
+   "id": "shush",
+   "label": "嘘"
+  },
+  {
+   "id": "hug",
+   "label": "抱抱"
+  },
+  {
+   "id": "applause",
+   "label": "鼓掌"
+  },
+  {
+   "id": "celebrate",
+   "label": "庆祝"
+  },
+  {
+   "id": "kiss",
+   "label": "飞吻"
+  },
+  {
+   "id": "pleading",
+   "label": "拜托"
+  },
+  {
+   "id": "bawling",
+   "label": "大哭"
+  },
+  {
+   "id": "shocked",
+   "label": "震惊"
+  },
+  {
+   "id": "cool",
+   "label": "耍酷"
+  },
+  {
+   "id": "side-eye",
+   "label": "斜眼"
+  },
+  {
+   "id": "facepalm",
+   "label": "捂脸"
+  },
+  {
+   "id": "watermelon",
+   "label": "吃瓜"
+  },
+  {
+   "id": "sick",
+   "label": "不舒服"
+  }
+ ]
+}

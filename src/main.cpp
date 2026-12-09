@@ -11,6 +11,7 @@
 #include <QTextStream>
 #include "Courier.h"
 #include "Diagnose.h"
+#include "Emoji.h"
 #include "Discovery.h"
 #include "FileTransfer.h"
 #include "Kitten.h"
@@ -33,6 +34,7 @@
 #include <QDateTime>
 #include <QDebug>
 #include <QDir>
+#include <QTextEdit>
 #include <QBuffer>
 #include <QDesktopServices>
 #include <QElapsedTimer>
@@ -173,6 +175,7 @@ int main(int argc, char *argv[])
     const QCommandLineOption petOpt("pet", "(no effect since 0.11: every computer has its own pet)");
     const QCommandLineOption demoOpt("demo", "Walk fast and visit at every screen edge (for testing).");
     const QCommandLineOption noteOpt("send-note", "Testing: shortly after start, send this note to a computer in the group.", "text");
+    const QCommandLineOption testNoteOpt("test-note", "Testing: \"seconds:text\" send a note to a computer in the group then (the pet may be out).", "spec");
     const QCommandLineOption summonOpt("summon-after", "Testing: invite the pet of the first computer in the group after N seconds.", "seconds");
     const QCommandLineOption logOpt("log", "Also append log lines to this file.", "file");
     const QCommandLineOption quitOpt("quit-after", "Testing: quit after N seconds.", "seconds");
@@ -266,7 +269,7 @@ int main(int argc, char *argv[])
     const QCommandLineOption testRepeatOpt("test-reminder-repeat", "Testing: the --test-reminder repeats: daily, weekdays or every:N.", "repeat");
     parser.addOptions({testNudgeOpt, testClipOpt, testReminderOpt, testRepeatOpt});
     parser.addOptions({nameOpt, portOpt, profileOpt, colorOpt, petOpt, demoOpt,
-                       noteOpt, summonOpt, logOpt, quitOpt, sheetOpt, previewOpt, spritesOpt, sizeOpt,
+                       noteOpt, testNoteOpt, summonOpt, logOpt, quitOpt, sheetOpt, previewOpt, spritesOpt, sizeOpt,
                        pairWithOpt, autoConfirmOpt, sendFileOpt, autoAcceptOpt, downloadOpt, diagnoseOpt});
     if (parser.parse(rawArgs)) {
         if (parser.isSet("help"))
@@ -1115,7 +1118,8 @@ int main(int argc, char *argv[])
             return;
         }
         Ux::CardDialog d(QStringLiteral("群发"), QStringLiteral("%1的分身送到每台电脑，贴成便签；不在线的，上线后补发。").arg(pet.petName()));
-        auto *edit = new QPlainTextEdit;
+        auto *edit = new QTextEdit;
+        Emoji::prepare(edit);
         edit->setPlaceholderText(QStringLiteral("想对大家说什么？"));
         edit->setFixedHeight(96);
         d.body()->addWidget(edit);
@@ -1155,20 +1159,26 @@ int main(int argc, char *argv[])
         }
         auto *counter = new QLabel;
         counter->setObjectName("mono");
-        d.setFooter(counter);
+        auto *footer = new QWidget;
+        auto *footerRow = new QHBoxLayout(footer);
+        footerRow->setContentsMargins(0, 0, 0, 0);
+        footerRow->setSpacing(6);
+        footerRow->addWidget(Emoji::pickerButton(edit));
+        footerRow->addWidget(counter);
+        d.setFooter(footer);
         QPushButton *cancel = d.addButton(QStringLiteral("取消"), Ux::CardDialog::Role::Secondary);
         QPushButton *ok = d.addButton(QStringLiteral("派分身去送"), Ux::CardDialog::Role::Primary);
         QObject::connect(cancel, &QPushButton::clicked, &d, &QDialog::reject);
         QObject::connect(ok, &QPushButton::clicked, &d, &QDialog::accept);
         auto validate = [edit, boxes, ok, counter] {
-            const int n = edit->toPlainText().trimmed().size();
+            const int n = Emoji::text(edit).size();
             bool any = false;
             for (QCheckBox *b : boxes)
                 any = any || b->isChecked();
             counter->setText(QStringLiteral("%1/200").arg(n));
             ok->setEnabled(n > 0 && n <= 200 && any);
         };
-        QObject::connect(edit, &QPlainTextEdit::textChanged, &d, validate);
+        QObject::connect(edit, &QTextEdit::textChanged, &d, validate);
         for (QCheckBox *b : boxes)
             QObject::connect(b, &QCheckBox::toggled, &d, validate);
         validate();
@@ -1179,7 +1189,7 @@ int main(int argc, char *argv[])
         for (QCheckBox *b : boxes)
             if (b->isChecked())
                 to << qMakePair(b->property("memberId").toString(), b->property("memberName").toString());
-        const QString why = broadcast.send(edit->toPlainText(), to);
+        const QString why = broadcast.send(Emoji::text(edit), to);
         if (!why.isEmpty())
             Ux::message(QStringLiteral("没发出去"), why);
     };
@@ -1233,7 +1243,15 @@ int main(int argc, char *argv[])
         if (i < 0)
             return;
         const Broadcast::Received r = inbox.at(i);
-        Ux::message(QStringLiteral("「%1」的群发").arg(r.fromName), r.text);
+        {
+            Ux::CardDialog d(QStringLiteral("「%1」的群发").arg(r.fromName));
+            QLabel *body = Emoji::messageLabel(r.text);
+            body->setObjectName("subtitle");
+            d.body()->addWidget(body);
+            QPushButton *ok = d.addButton(QStringLiteral("知道了"), Ux::CardDialog::Role::Primary);
+            QObject::connect(ok, &QPushButton::clicked, &d, &QDialog::accept);
+            d.exec();
+        }
         broadcast.markRead(r.bid);
     };
     auto *bcastMenu = new QMenu(QStringLiteral("群发"), menu);
@@ -1598,6 +1616,12 @@ int main(int argc, char *argv[])
             send(QEvent::Leave, 0);
             qInfo().noquote() << "test: done, affection" << pet.affection();
         });
+    }
+    for (const QString &spec : parser.values(testNoteOpt)) { // as from the menu: the pet is called home first
+        const int colon = spec.indexOf(':');
+        const QString text = spec.mid(colon + 1);
+        QTimer::singleShot(spec.left(colon).toInt() * 1000, &yard,
+                           [&yard, &pet, text] { yard.whenFree([&pet, text] { return pet.sendNote(QString(), text); }); });
     }
     if (parser.isSet(noteOpt)) {
         const QString text = parser.value(noteOpt);

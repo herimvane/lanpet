@@ -1,4 +1,6 @@
 #include "StickyNote.h"
+
+#include "Emoji.h"
 #include "Ux.h"
 
 #include <QPointer>
@@ -73,10 +75,8 @@ StickyNote::StickyNote(const QString &fromName, const QString &text, const QDate
     header->addWidget(close, 0, Qt::AlignTop);
     outer->addLayout(header);
 
-    auto *body = new QLabel(text);
+    auto *body = Emoji::messageLabel(text, 26); // selectable, so it can be copied
     body->setObjectName("body");
-    body->setWordWrap(true);
-    body->setTextInteractionFlags(Qt::TextSelectableByMouse); // so it can be copied
     body->setFixedWidth(kTextWidth);
     outer->addWidget(body);
 

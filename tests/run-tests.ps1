@@ -151,7 +151,7 @@ Check "互动" "客人回家，自己的宠物送别" ((Has $a "guest going home
 
 # ---------------------------------------------------------------------------
 Write-Host ""
-Write-Host "== 第二组：纸条、叫一下/剪贴板/提醒、邀请/叫回、断线处理、申请限流、私钥迁移（约 50 秒）=="
+Write-Host "== 第二组：纸条、叫一下/剪贴板/提醒、邀请/叫回、断线处理、申请限流、私钥迁移（约 80 秒）=="
 $procs = @()
 $procs += Start-Lanpet "note" "A" 28651 28751 @("--demo", "--auto-confirm-pairing", "--send-note", "hello-from-test", "--quit-after", "35")
 $procs += Start-Lanpet "note" "B" 28652 28751 @("--demo", "--pair-with", "A", "--auto-confirm-pairing", "--quit-after", "35")
@@ -160,6 +160,10 @@ $procs += Start-Lanpet "courier" "B" 28662 28761 @("--pair-with", "A", "--auto-c
 # a repeating reminder for myself: the pet comes over with it, and the next one is set
 $procs += Start-Lanpet "remind" "A" 28663 28762 @("--demo", "--test-reminder", "2:test-self-reminder", "--test-reminder-repeat", "every:30", "--quit-after", "25")
 
+# a note while the pet is out: B's pet is invited over to A; at 22 s B writes A a note. The pet
+# is called home first, then must carry it back to A (once it went to B's own screen).
+$procs += Start-Lanpet "awaynote" "A" 28665 28765 @("--auto-confirm-pairing", "--summon-after", "4", "--test-stay", "90", "--quit-after", "75")
+$procs += Start-Lanpet "awaynote" "B" 28666 28765 @("--pair-with", "A", "--auto-confirm-pairing", "--test-note", "22:note-while-away", "--quit-after", "75")
 # invite + recall: A invites B's pet at 6 s, B calls it home at 24 s
 $procs += Start-Lanpet "invite" "A" 28671 28771 @("--auto-confirm-pairing", "--summon-after", "6", "--quit-after", "48")
 $procs += Start-Lanpet "invite" "B" 28672 28771 @("--pair-with", "A", "--auto-confirm-pairing", "--test-recall", "24", "--quit-after", "48")
@@ -208,8 +212,10 @@ Check "限流" "1 分钟内同一地址只接受 3 次加入申请" (($okCount -
 Start-Sleep -Seconds 21                    # the invited pet has arrived at A by now
 try { $crashA.Kill() } catch {}
 try { $ownerB.Kill() } catch {}
-Wait-All $procs 60
+Wait-All $procs 80
 
+$a = Read-Log "awaynote" "A"; $b = Read-Log "awaynote" "B"
+Check "纸条" "宠物在别人家时写纸条：先叫回来，再送到 A，不会贴给自己" ((Has $b "carrying a note to A : note-while-away") -and (Has $a "note delivered from B : note-while-away") -and -not (Has $b "note delivered from"))
 $a = Read-Log "note" "A"; $b = Read-Log "note" "B"
 Check "纸条" "纸条送到并贴在 B 的屏幕上" (Has $b "notes: stuck a note from A")
 

@@ -230,6 +230,10 @@ void PetWidget::tick()
         m_pos.rx() += m_dir * speed;
         const double inside = edgeFor(-m_dir) + m_dir * m_half * 2;
         if ((m_pos.x() - inside) * m_dir >= 0) {
+            if (!m_cfg.guest && !m_goalId.isEmpty()) { // an errand of its own: carry it out, don't hand it over
+                setState(State::Walk);
+                break;
+            }
             const bool hadNote = !m_note.isEmpty();
             const bool hadParcel = !m_parcel.isEmpty();
             if (!m_poll.isEmpty()) { // a clone with a question: ask it here
@@ -802,8 +806,10 @@ QJsonObject PetWidget::acceptOffer(const QJsonObject &message, const QString &se
 
 bool PetWidget::canCarry() const
 {
-    return !m_cfg.guest && hasPet() && m_state != State::Knock && m_state != State::Exit && m_poll.isEmpty()
-           && !(m_visiting && !m_goalId.isEmpty());
+    // Not while it is still walking in (coming home, say): whatever it picked up then would be
+    // taken for what it brought, and handed over here instead of carried out.
+    return !m_cfg.guest && hasPet() && m_state != State::Knock && m_state != State::Exit
+           && m_state != State::Enter && m_poll.isEmpty() && !(m_visiting && !m_goalId.isEmpty());
 }
 
 bool PetWidget::carryParcel(const QJsonObject &parcel, const QString &peerId)

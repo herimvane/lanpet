@@ -9,4 +9,48 @@
         <file alias="GeistMono-Medium.ttf">third_party/geist/GeistMono-Medium.ttf</file>
         <file alias="GeistMono-SemiBold.ttf">third_party/geist/GeistMono-SemiBold.ttf</file>
     </qresource>
+    <!-- chat emoji (see assets/emoji/emoji.json; "[label]" in a message shows the picture) -->
+    <qresource prefix="/emoji">
+        <file alias="emoji.json">assets/emoji/emoji.json</file>
+        <file alias="wave.png">assets/emoji/wave.png</file>
+        <file alias="got-it.png">assets/emoji/got-it.png</file>
+        <file alias="thanks.png">assets/emoji/thanks.png</file>
+        <file alias="thumbs-up.png">assets/emoji/thumbs-up.png</file>
+        <file alias="laugh.png">assets/emoji/laugh.png</file>
+        <file alias="love.png">assets/emoji/love.png</file>
+        <file alias="surprised.png">assets/emoji/surprised.png</file>
+        <file alias="confused.png">assets/emoji/confused.png</file>
+        <file alias="sad.png">assets/emoji/sad.png</file>
+        <file alias="angry.png">assets/emoji/angry.png</file>
+        <file alias="embarrassed.png">assets/emoji/embarrassed.png</file>
+        <file alias="speechless.png">assets/emoji/speechless.png</file>
+        <file alias="good-night.png">assets/emoji/good-night.png</file>
+        <file alias="peek.png">assets/emoji/peek.png</file>
+        <file alias="cheer.png">assets/emoji/cheer.png</file>
+        <file alias="sigh.png">assets/emoji/sigh.png</file>
+        <file alias="wait.png">assets/emoji/wait.png</file>
+        <file alias="knock.png">assets/emoji/knock.png</file>
+        <file alias="sorry.png">assets/emoji/sorry.png</file>
+        <file alias="ok.png">assets/emoji/ok.png</file>
+        <file alias="hard-work.png">assets/emoji/hard-work.png</file>
+        <file alias="busy.png">assets/emoji/busy.png</file>
+        <file alias="on-my-way.png">assets/emoji/on-my-way.png</file>
+        <file alias="off-work.png">assets/emoji/off-work.png</file>
+        <file alias="good-morning.png">assets/emoji/good-morning.png</file>
+        <file alias="meal-time.png">assets/emoji/meal-time.png</file>
+        <file alias="thinking.png">assets/emoji/thinking.png</file>
+        <file alias="shush.png">assets/emoji/shush.png</file>
+        <file alias="hug.png">assets/emoji/hug.png</file>
+        <file alias="applause.png">assets/emoji/applause.png</file>
+        <file alias="celebrate.png">assets/emoji/celebrate.png</file>
+        <file alias="kiss.png">assets/emoji/kiss.png</file>
+        <file alias="pleading.png">assets/emoji/pleading.png</file>
+        <file alias="bawling.png">assets/emoji/bawling.png</file>
+        <file alias="shocked.png">assets/emoji/shocked.png</file>
+        <file alias="cool.png">assets/emoji/cool.png</file>
+        <file alias="side-eye.png">assets/emoji/side-eye.png</file>
+        <file alias="facepalm.png">assets/emoji/facepalm.png</file>
+        <file alias="watermelon.png">assets/emoji/watermelon.png</file>
+        <file alias="sick.png">assets/emoji/sick.png</file>
+    </qresource>
 </RCC>

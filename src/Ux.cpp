@@ -1,5 +1,7 @@
 #include "Ux.h"
 
+#include "Emoji.h"
+
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QDebug>
@@ -20,6 +22,7 @@
 #include <QPainterPath>
 #include <QParallelAnimationGroup>
 #include <QPlainTextEdit>
+#include <QTextEdit>
 #include <QPointer>
 #include <QPropertyAnimation>
 #include <QProxyStyle>
@@ -177,13 +180,13 @@ QString cardStyle()
             padding: 0 8px; min-height: 28px; font-size: 13px;
             selection-background-color: @accentSoft; selection-color: @text;
         }
-        QPlainTextEdit {
+        QPlainTextEdit, QTextEdit {
             background: @field; color: @text; border: 1px solid @lineStrong; border-radius: 6px;
             padding: 4px 4px; font-size: 13px;
             selection-background-color: @accentSoft; selection-color: @text;
         }
-        QLineEdit:hover, QComboBox:hover, QTimeEdit:hover, QPlainTextEdit:hover { border-color: @text3; }
-        QLineEdit:focus, QComboBox:focus, QTimeEdit:focus, QPlainTextEdit:focus { border-color: @accent; }
+        QLineEdit:hover, QComboBox:hover, QTimeEdit:hover, QPlainTextEdit:hover, QTextEdit:hover { border-color: @text3; }
+        QLineEdit:focus, QComboBox:focus, QTimeEdit:focus, QPlainTextEdit:focus, QTextEdit:focus { border-color: @accent; }
         QLineEdit:disabled, QComboBox:disabled, QTimeEdit:disabled { color: @text3; border-color: @line; }
         QComboBox { padding-right: 24px; }
         QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: center right; width: 24px; border: none; }
@@ -1022,28 +1025,29 @@ QString askLongText(const QString &title, const QString &subtitle, int maxLength
                     const QString &placeholder)
 {
     CardDialog d(title, subtitle);
-    auto *edit = new QPlainTextEdit;
+    auto *edit = new QTextEdit;
+    Emoji::prepare(edit);
     edit->setPlaceholderText(placeholder);
-    edit->setTabChangesFocus(true);
     edit->setFixedHeight(96);
     d.body()->addWidget(edit);
     auto *counter = counterLabel();
-    d.setFooter(counter);
+    auto *footer = new QWidget;
+    auto *footerRow = new QHBoxLayout(footer);
+    footerRow->setContentsMargins(0, 0, 0, 0);
+    footerRow->setSpacing(6);
+    footerRow->addWidget(Emoji::pickerButton(edit));
+    footerRow->addWidget(counter);
+    d.setFooter(footer);
     QPushButton *cancel = d.addButton(QStringLiteral("取消"), CardDialog::Role::Secondary);
     QPushButton *ok = d.addButton(okText, CardDialog::Role::Primary);
     ok->setDefault(false); // Enter makes a new line here; Ctrl+Enter sends
     ok->setToolTip(QStringLiteral("Ctrl+Enter"));
     auto refresh = [edit, counter, ok, maxLength] {
-        QString t = edit->toPlainText();
-        if (t.size() > maxLength) {
-            t.truncate(maxLength);
-            edit->setPlainText(t);
-            edit->moveCursor(QTextCursor::End);
-        }
+        const QString t = Emoji::text(edit); // an emoji counts as its "[label]"
         counter->setText(QStringLiteral("%1/%2").arg(t.size()).arg(maxLength));
-        ok->setEnabled(!t.trimmed().isEmpty());
+        ok->setEnabled(!t.isEmpty() && t.size() <= maxLength);
     };
-    QObject::connect(edit, &QPlainTextEdit::textChanged, &d, refresh);
+    QObject::connect(edit, &QTextEdit::textChanged, &d, refresh);
     QObject::connect(cancel, &QPushButton::clicked, &d, &QDialog::reject);
     QObject::connect(ok, &QPushButton::clicked, &d, &QDialog::accept);
     // Ctrl+Enter sends from inside the text box
@@ -1067,7 +1071,7 @@ QString askLongText(const QString &title, const QString &subtitle, int maxLength
     edit->installEventFilter(new CtrlEnter(ok, edit));
     refresh();
     edit->setFocus();
-    return d.exec() == QDialog::Accepted ? edit->toPlainText().trimmed() : QString();
+    return d.exec() == QDialog::Accepted ? Emoji::text(edit) : QString();
 }
 
 int choose(const QString &title, const QString &subtitle, const QList<Choice> &choices)
@@ -1389,12 +1393,24 @@ QList<QPixmap> galleryShots()
     }
     {
         CardDialog d(QStringLiteral("给「书房电脑」送纸条"));
-        auto *edit = new QPlainTextEdit(QStringLiteral("晚上一起吃饭？七点楼下见～"));
+        auto *edit = new QTextEdit;
+        Emoji::prepare(edit);
+        edit->setPlainText(QStringLiteral("晚上一起吃饭？七点楼下见～"));
+        edit->moveCursor(QTextCursor::End);
+        for (const Emoji::Entry &e : Emoji::all())
+            if (e.id == QLatin1String("meal-time"))
+                Emoji::insert(edit, e);
         edit->setFixedHeight(96);
         d.body()->addWidget(edit);
         auto *counter = counterLabel();
-        counter->setText(QStringLiteral("13/200"));
-        d.setFooter(counter);
+        counter->setText(QStringLiteral("%1/200").arg(Emoji::text(edit).size()));
+        auto *footer = new QWidget;
+        auto *footerRow = new QHBoxLayout(footer);
+        footerRow->setContentsMargins(0, 0, 0, 0);
+        footerRow->setSpacing(6);
+        footerRow->addWidget(Emoji::pickerButton(edit));
+        footerRow->addWidget(counter);
+        d.setFooter(footer);
         d.addButton(QStringLiteral("取消"), CardDialog::Role::Secondary);
         d.addButton(QStringLiteral("交给小橘"), CardDialog::Role::Primary);
         shots << grabDialog(&d);
