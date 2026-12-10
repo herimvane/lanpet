@@ -94,6 +94,7 @@ QList<QWidget *> Courier::previewToasts()
     QList<QWidget *> out;
     m_collect = &out;
     showNudge(QString(), QStringLiteral("书房电脑"), QStringLiteral("吃饭啦！"));
+    showSnapAsk(QString(), QStringLiteral("前台电脑"), QStringLiteral("打印机报错的那个窗口，截给我看看"));
     showClip(QStringLiteral("UOS 笔记本"), {{"kind", "text"},
                                            {"text", QStringLiteral("会议纪要：\n1. 周五前提交报表\n2. 下周一评审设计稿")}});
     showClip(QStringLiteral("书房电脑"), {{"kind", "link"}, {"text", "https://www.example.com/docs/lanpet"}});
@@ -145,6 +146,52 @@ void Courier::nudge(const QString &peerId, const QString &text)
             emit notify(QStringLiteral("%1 没收到（%2）").arg(name, ok ? r.value("reason").toString() : QStringLiteral("没有应答")));
     });
     qInfo().noquote() << "courier: nudged" << name << ":" << text;
+}
+
+void Courier::askSnapshot(const QString &peerId, const QString &text)
+{
+    PeerInfo peer;
+    if (!m_discovery->find(peerId, &peer)) {
+        emit notify(QStringLiteral("对方现在不在线。"));
+        return;
+    }
+    const QJsonObject msg{{"type", "snap-ask"}, {"from", m_selfName}, {"text", text.left(60)}};
+    const QString name = peer.name;
+    m_link->request(peer.hostPort(), peerId, msg, 5000, [this, name](bool ok, const QJsonObject &r) {
+        if (ok && r.value("type").toString() == "ok")
+            emit notify(QStringLiteral("已经请 %1 截图了，截好后宠物会送过来").arg(name));
+        else if (ok && r.value("reason").toString() == "unknown type")
+            emit notify(QStringLiteral("%1 的 lanpet 版本较旧，还不能请他截图").arg(name));
+        else
+            emit notify(QStringLiteral("%1 没收到（%2）").arg(name, ok ? r.value("reason").toString() : QStringLiteral("没有应答")));
+    });
+    qInfo().noquote() << "courier: asked" << name << "for a screenshot :" << text;
+}
+
+void Courier::showSnapAsk(const QString &fromId, const QString &fromName, const QString &text)
+{
+    Ux::CardDialog *t = Ux::toast(QStringLiteral("「%1」请你截个图").arg(fromName),
+                                  QStringLiteral("你来选截哪里，截好后宠物送过去"));
+    if (!text.trimmed().isEmpty()) {
+        auto *big = new QLabel(text);
+        big->setObjectName("big");
+        big->setWordWrap(true);
+        t->body()->addWidget(big);
+    }
+    QPushButton *no = t->addButton(QStringLiteral("不方便"), Ux::CardDialog::Role::Secondary);
+    connect(no, &QPushButton::clicked, t, [this, t, fromId] {
+        if (!fromId.isEmpty())
+            nudge(fromId, QStringLiteral("现在不方便截图～"));
+        t->close();
+    });
+    QPushButton *yes = t->addButton(QStringLiteral("去截图"), Ux::CardDialog::Role::Primary);
+    connect(yes, &QPushButton::clicked, t, [this, t, fromId, fromName, text] {
+        t->close();
+        emit snapshotAsked(fromId, fromName, text);
+    });
+    if (!m_collect)
+        QApplication::beep();
+    present(t); // stays until answered
 }
 
 void Courier::showNudge(const QString &fromId, const QString &fromName, const QString &text)
@@ -363,6 +410,22 @@ QJsonObject Courier::handle(const QJsonObject &message, const QString &senderId)
         qInfo().noquote() << "courier: nudge from" << from << ":" << text;
         QTimer::singleShot(0, this, [this, senderId, from, text] { showNudge(senderId, from, text); });
         emit petReact(QStringLiteral("%1 喊你：%2").arg(from, text));
+        return {{"type", "ok"}};
+    }
+
+    if (type == "snap-ask") {
+        // at most 2 asks a minute from one computer
+        QList<qint64> &recent = m_recentNudges["snap:" + senderId];
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        while (!recent.isEmpty() && now - recent.first() > 60000)
+            recent.removeFirst();
+        if (recent.size() >= 2)
+            return refuse("too many asks");
+        recent << now;
+        const QString text = message.value("text").toString().left(60);
+        qInfo().noquote() << "courier: screenshot asked by" << from << ":" << text;
+        QTimer::singleShot(0, this, [this, senderId, from, text] { showSnapAsk(senderId, from, text); });
+        emit petReact(QStringLiteral("%1 想请你截个图").arg(from));
         return {{"type", "ok"}};
     }
 

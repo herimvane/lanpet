@@ -1,6 +1,7 @@
 #include "PetWidget.h"
 #include "Discovery.h"
 #include "PeerLink.h"
+#include "Snapshot.h"
 #include "SpriteKitten.h"
 #include "Ux.h"
 
@@ -657,6 +658,7 @@ void PetWidget::clearErrand()
     m_note.clear();
     m_noteFrom.clear();
     m_noteFromId.clear();
+    m_photo = QJsonObject();
     m_parcel = QJsonObject();
     m_parcelFrom.clear();
     m_parcelFromName.clear();
@@ -676,7 +678,7 @@ void PetWidget::startKnock(const QString &address, const QString &peerId, int di
     const QString purpose = m_cfg.guest && m_goalId == m_cfg.ownerId ? "home"
                             : carrying() ? "errand"
                                                                  : "visit";
-    const QJsonObject offer{
+    QJsonObject offer{
         {"type", "offer"},
         {"from", m_cfg.name},
         {"fromId", m_discovery->id()},
@@ -692,6 +694,8 @@ void PetWidget::startKnock(const QString &address, const QString &peerId, int di
         {"parcelFromName", m_parcelFromName},
         {"pack", QJsonObject{{"id", m_packId}, {"hash", m_packHash}, {"name", m_packName}}},
     };
+    if (!m_photo.isEmpty())
+        offer.insert("photo", m_photo);
     qInfo().noquote() << "knocking on" << address << (dir > 0 ? "(right edge)" : "(left edge)") << purpose
                       << (m_note.isEmpty() ? "" : "carrying a note") << (m_parcel.isEmpty() ? "" : "carrying files");
 
@@ -760,6 +764,11 @@ QJsonObject PetWidget::acceptOffer(const QJsonObject &message, const QString &se
         m_note = message.value("note").toString();
         m_noteFrom = message.value("noteFrom").toString();
         m_noteFromId = m_note.isEmpty() ? QString() : senderId; // notes come straight from their writer
+        m_photo = m_note.isEmpty() ? QJsonObject() : message.value("photo").toObject();
+        if (!m_photo.isEmpty() && Snapshot::decode(m_photo).isNull()) {
+            qInfo().noquote() << "dropped a malformed photo from" << from;
+            m_photo = QJsonObject(); // the note's own text says a photo was meant to come along
+        }
         m_parcel = message.value("parcel").toObject();
         if (!m_parcel.isEmpty()) {
             m_parcelFrom = senderId; // the files are pulled from whoever handed over the pet
@@ -1085,22 +1094,36 @@ void PetWidget::deliverNote()
 {
     if (m_note.isEmpty())
         return;
-    say(QStringLiteral("%1 托我给你贴了一张便签～").arg(m_noteFrom), 160);
-    qInfo().noquote() << "note delivered from" << m_noteFrom << ":" << m_note;
-    if (hasArt("stick_note")) {
-        // Let the real note appear when the kitten presses it up (frames 3-4 of stick_note).
-        const QString fromId = m_noteFromId, from = m_noteFrom, text = m_note;
-        QPointer<PetWidget> self(this);
-        QTimer::singleShot(850, this, [self, fromId, from, text] {
-            if (self)
-                emit self->noteDelivered(fromId, from, text, self->m_headTopGlobal - QPoint(0, 70));
-        });
-    } else {
-        emit noteDelivered(m_noteFromId, m_noteFrom, m_note, m_headTopGlobal - QPoint(0, 70));
-    }
+    const bool photo = !m_photo.isEmpty();
+    say(photo ? QStringLiteral("%1 托我给你贴了一张截图～").arg(m_noteFrom)
+              : QStringLiteral("%1 托我给你贴了一张便签～").arg(m_noteFrom),
+        160);
+    if (photo)
+        qInfo().noquote() << "photo delivered from" << m_noteFrom << ":" << m_photo.value("w").toInt() << "x"
+                          << m_photo.value("h").toInt() << m_photo.value("caption").toString();
+    else
+        qInfo().noquote() << "note delivered from" << m_noteFrom << ":" << m_note;
+    const QString fromId = m_noteFromId, from = m_noteFrom, text = m_note;
+    const QJsonObject picture = m_photo;
+    QPointer<PetWidget> self(this);
+    auto stick = [self, fromId, from, text, picture] {
+        if (!self)
+            return;
+        const QPoint near = self->m_headTopGlobal - QPoint(0, 70);
+        if (picture.isEmpty())
+            emit self->noteDelivered(fromId, from, text, near);
+        else
+            emit self->photoDelivered(fromId, from, picture.value("caption").toString(), picture, near);
+    };
+    // Let the real note appear when the kitten presses it up (frames 3-4 of stick_note).
+    if (hasArt("stick_note"))
+        QTimer::singleShot(850, this, stick);
+    else
+        stick();
     m_note.clear();
     m_noteFrom.clear();
     m_noteFromId.clear();
+    m_photo = QJsonObject();
 }
 
 void PetWidget::spawnHere()
@@ -1138,6 +1161,31 @@ bool PetWidget::sendNote(QString peerId, const QString &text)
     setErrand(peerId);
     say(QStringLiteral("收到！这就送去给 %1～").arg(peerName(peerId)), 120);
     qInfo().noquote() << "carrying a note to" << peerName(peerId) << ":" << note;
+    return true;
+}
+
+bool PetWidget::sendPhoto(QString peerId, const QJsonObject &photo, const QString &caption)
+{
+    if (photo.isEmpty() || !canCarry())
+        return false;
+    if (peerId.isEmpty()) { // any online computer (tests)
+        const QList<PeerInfo> peers = m_discovery->peers();
+        if (!peers.isEmpty())
+            peerId = peers.first().id;
+    }
+    if (peerId.isEmpty() || !m_discovery->find(peerId, nullptr)) {
+        say(QStringLiteral("附近没有别的电脑，截图送不出去…"), 150);
+        return false;
+    }
+    clearErrand();
+    m_note = Snapshot::legacyText(caption); // what older versions show
+    m_noteFrom = m_cfg.name;
+    m_photo = photo;
+    m_photo.insert("caption", caption);
+    setErrand(peerId);
+    say(QStringLiteral("收到！截图这就送去给 %1～").arg(peerName(peerId)), 120);
+    qInfo().noquote() << "carrying a photo to" << peerName(peerId) << ":" << photo.value("w").toInt() << "x"
+                      << photo.value("h").toInt() << caption;
     return true;
 }
 

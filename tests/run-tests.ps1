@@ -151,10 +151,15 @@ Check "互动" "客人回家，自己的宠物送别" ((Has $a "guest going home
 
 # ---------------------------------------------------------------------------
 Write-Host ""
-Write-Host "== 第二组：纸条、叫一下/剪贴板/提醒、邀请/叫回、断线处理、申请限流、私钥迁移（约 80 秒）=="
+Write-Host "== 第二组：纸条、截图、叫一下/剪贴板/提醒、邀请/叫回、断线处理、申请限流、私钥迁移（约 80 秒）=="
 $procs = @()
 $procs += Start-Lanpet "note" "A" 28651 28751 @("--demo", "--auto-confirm-pairing", "--send-note", "hello-from-test", "--quit-after", "35")
 $procs += Start-Lanpet "note" "B" 28652 28751 @("--demo", "--pair-with", "A", "--auto-confirm-pairing", "--quit-after", "35")
+# a screenshot as a note: B's pet carries a photo to A, where it is stuck on with its picture kept
+$procs += Start-Lanpet "photo" "A" 28655 28755 @("--demo", "--auto-confirm-pairing", "--quit-after", "40")
+$procs += Start-Lanpet "asksnap" "A" 28657 28756 @("--auto-confirm-pairing", "--test-ask-snapshot", "8:show-me-the-error", "--quit-after", "30")
+$procs += Start-Lanpet "asksnap" "B" 28658 28756 @("--pair-with", "A", "--auto-confirm-pairing", "--quit-after", "30")
+$procs += Start-Lanpet "photo" "B" 28656 28755 @("--demo", "--pair-with", "A", "--auto-confirm-pairing", "--test-photo", "6:photo-caption", "--quit-after", "40")
 $procs += Start-Lanpet "courier" "A" 28661 28761 @("--auto-confirm-pairing", "--test-nudge", "test-nudge", "--test-clip", "test-clip-text", "--test-reminder", "3:test-reminder:peer", "--quit-after", "20")
 $procs += Start-Lanpet "courier" "B" 28662 28761 @("--pair-with", "A", "--auto-confirm-pairing", "--quit-after", "20")
 # a repeating reminder for myself: the pet comes over with it, and the next one is set
@@ -218,6 +223,11 @@ $a = Read-Log "awaynote" "A"; $b = Read-Log "awaynote" "B"
 Check "纸条" "宠物在别人家时写纸条：先叫回来，再送到 A，不会贴给自己" ((Has $b "carrying a note to A : note-while-away") -and (Has $a "note delivered from B : note-while-away") -and -not (Has $b "note delivered from"))
 $a = Read-Log "note" "A"; $b = Read-Log "note" "B"
 Check "纸条" "纸条送到并贴在 B 的屏幕上" (Has $b "notes: stuck a note from A")
+$a = Read-Log "photo" "A"; $b = Read-Log "photo" "B"
+$photos = @(Get-ChildItem (Join-Path $work "photo\A\lanpet\lanpet-t-photos") -File -ErrorAction SilentlyContinue)
+Check "截图" "截图当照片纸条送到 A：贴出带图片的便签，图片存在本机" ((Has $b "carrying a photo to A : 720 x 420 photo-caption") -and (Has $a "photo delivered from B : 720 x 420 photo-caption") -and (Has $a "notes: stuck a photo note from B") -and ($photos.Count -eq 1))
+$a = Read-Log "asksnap" "A"; $b = Read-Log "asksnap" "B"
+Check "截图" "请人截图：B 收到 A 的请求（B 同意并自己框选后才会截）" ((Has $a "courier: asked B for a screenshot : show-me-the-error") -and (Has $b "courier: screenshot asked by A : show-me-the-error"))
 
 $b = Read-Log "courier" "B"
 Check "即时消息" "收到叫一下" (Has $b "courier: nudge from A")

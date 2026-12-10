@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QRect>
 #include <QString>
 #include <QVector>
 
@@ -27,6 +28,8 @@ bool supported();
 // one (UOS "普通模式") partly transparent pixels cannot be blended, only cut away.
 bool compositing();
 QVector<Ledge> scan(); // front-most window first
+// Every visible window of other programs, whole (logical), front-most first: for 截图.
+QVector<QRect> windows();
 // Just where one window's top-left corner is now (logical; the same edge scan() reports), cheap
 // enough to call every frame to ride along while it is dragged or resized; `right`: its right edge
 // too. False if it is gone or minimised.

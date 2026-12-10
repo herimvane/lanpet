@@ -90,6 +90,8 @@ signals:
     void changed(); // own pet out/home, guests came or left
     void notify(const QString &message);
     void noteDelivered(const QString &fromId, const QString &fromName, const QString &text, const QPoint &near);
+    void photoDelivered(const QString &fromId, const QString &fromName, const QString &caption,
+                        const QJsonObject &photo, const QPoint &near);
     void parcelDelivered(const QString &fromId, const QString &fromName, const QJsonObject &parcel);
     void pollAsk(const QJsonObject &poll, const QPoint &near);
     // a clone stuck a broadcast on the screen

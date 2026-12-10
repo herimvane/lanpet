@@ -67,6 +67,9 @@ public:
     void vanish(const QString &why);    // guest: gone without walking out (owner offline...)
     QJsonObject acceptOffer(const QJsonObject &message, const QString &senderId);
     bool sendNote(QString peerId, const QString &text); // empty peerId: any computer in the group
+    // A screenshot as a note (see Snapshot): `photo` from Snapshot::encode. Older versions get
+    // only the note's text, which says a photo came along.
+    bool sendPhoto(QString peerId, const QJsonObject &photo, const QString &caption);
     bool carryParcel(const QJsonObject &parcel, const QString &peerId); // files, see FileTransfer
     bool canCarry() const;
     // "问大家" (see Polls): show the question card here and wait a while for the answer.
@@ -146,6 +149,9 @@ signals:
     void parcelDelivered(const QString &fromId, const QString &fromName, const QJsonObject &parcel);
     // A note arrived; `near` is just above the kitten's head, in screen coordinates.
     void noteDelivered(const QString &fromId, const QString &fromName, const QString &text, const QPoint &near);
+    // The same for a screenshot: `photo` as on the wire (format, data, w, h), `caption` may be empty.
+    void photoDelivered(const QString &fromId, const QString &fromName, const QString &caption,
+                        const QJsonObject &photo, const QPoint &near);
     // The pet came in wearing this pack (from a computer that has it).
     void packArrived(const QString &id, const QString &hash, const QString &name, const QString &fromId);
     void pollAsk(const QJsonObject &poll, const QPoint &near); // show the question card here
@@ -289,6 +295,7 @@ private:
     QString m_note;
     QString m_noteFrom;
     QString m_noteFromId;  // computer that wrote the note (for replies)
+    QJsonObject m_photo;   // a screenshot going with the note (see Snapshot), with its caption
     QPoint m_headTopGlobal; // where the head was last drawn, for sticking notes above it
     QJsonObject m_parcel;  // files being carried (transfer id, names, sizes)
     QString m_parcelFrom;  // id of the computer the files come from

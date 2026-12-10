@@ -63,6 +63,14 @@ QPointF toLogical(QScreen *s, const QPoint &n)
     return QPointF(origin) + QPointF(n - origin) / s->devicePixelRatio();
 }
 
+// A whole window in Qt's logical coordinates (for 截图: click a window to take all of it).
+QRect logicalRect(const Rect &w)
+{
+    QScreen *s = screenForNative(QPoint(qMax(w.l, 0) + 20, w.t + 2));
+    const QPointF a = toLogical(s, QPoint(w.l, w.t)), b = toLogical(s, QPoint(w.r, w.b));
+    return QRect(QPoint(qRound(a.x()), qRound(a.y())), QPoint(qRound(b.x()) - 1, qRound(b.y()) - 1));
+}
+
 void addLedges(QVector<Ledge> &out, const Rect &w, quint64 id, const QString &title, const QString &program,
                const QVector<Rect> &above)
 {
@@ -141,7 +149,7 @@ bool Ledges::supported()
     return true;
 }
 
-QVector<Ledge> Ledges::scan()
+static QVector<Ledge> scanWindows(QVector<QRect> *rects)
 {
     QVector<Ledge> out;
     QVector<Rect> above; // every visible window in front of the current one
@@ -191,9 +199,23 @@ QVector<Ledge> Ledges::scan()
             const QString title = QString::fromWCharArray(buf, qMax(n, 0));
             addLedges(out, w, quint64(quintptr(h)), title, programOf(pid, klass), above);
         }
+        if (rects && w.r - w.l >= 40 && w.b - w.t >= 24)
+            *rects << logicalRect(w);
         above << w;
     }
     return out;
+}
+
+QVector<Ledge> Ledges::scan()
+{
+    return scanWindows(nullptr);
+}
+
+QVector<QRect> Ledges::windows()
+{
+    QVector<QRect> rects;
+    scanWindows(&rects);
+    return rects;
 }
 
 bool Ledges::windowTop(quint64 window, int *left, int *top, int *right)
@@ -391,7 +413,7 @@ bool Ledges::supported()
     return wm;
 }
 
-QVector<Ledge> Ledges::scan()
+static QVector<Ledge> scanWindows(QVector<QRect> *rects)
 {
     QVector<Ledge> out;
     Xlib &x = xlib();
@@ -462,11 +484,25 @@ QVector<Ledge> Ledges::scan()
         }
         if (appWindow)
             addLedges(out, rect, quint64(w), windowName(x, w), windowClass(x, w), above);
+        if (rects && rect.r - rect.l >= 40 && rect.b - rect.t >= 24)
+            *rects << logicalRect(rect);
         above << rect;
     }
     x.Sync(x.dpy, 0);
     x.SetErrorHandler(old);
     return out;
+}
+
+QVector<Ledge> Ledges::scan()
+{
+    return scanWindows(nullptr);
+}
+
+QVector<QRect> Ledges::windows()
+{
+    QVector<QRect> rects;
+    scanWindows(&rects);
+    return rects;
 }
 
 bool Ledges::windowTop(quint64 window, int *left, int *top, int *right)
@@ -524,6 +560,11 @@ bool Ledges::supported()
 }
 
 QVector<Ledge> Ledges::scan()
+{
+    return {};
+}
+
+QVector<QRect> Ledges::windows()
 {
     return {};
 }

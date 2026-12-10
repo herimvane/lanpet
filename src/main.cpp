@@ -18,6 +18,8 @@
 #include "KittenArt.h"
 #include "Pairing.h"
 #include "PeerLink.h"
+#include "Markup.h"
+#include "Snapshot.h"
 #include "StickyNote.h"
 #include "Trust.h"
 #include "Ux.h"
@@ -140,6 +142,58 @@ QIcon makeIcon(const QColor &color)
     }
     return icon;
 }
+
+// A made-up screenshot (a dialog with an error) for --render-ui and --test-photo.
+QImage samplePhoto()
+{
+    QImage image(720, 420, QImage::Format_RGB32);
+    image.fill(QColor("#E9EEF3"));
+    QPainter p(&image);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(Qt::NoPen);
+    p.setBrush(QColor("#C9D3DD"));
+    p.drawRect(0, 0, 720, 34);
+    p.setBrush(Qt::white);
+    p.drawRoundedRect(QRectF(150, 90, 420, 230), 8, 8);
+    p.setBrush(QColor("#E5484D"));
+    p.drawEllipse(QPointF(196, 150), 18, 18);
+    QFont f = p.font();
+    f.setPixelSize(20);
+    f.setBold(true);
+    p.setFont(f);
+    p.setPen(QColor("#1F2933"));
+    p.drawText(QRectF(230, 134, 320, 32), Qt::AlignVCenter, QStringLiteral("打印失败"));
+    f.setPixelSize(15);
+    f.setBold(false);
+    p.setFont(f);
+    p.setPen(QColor("#52606D"));
+    p.drawText(QRectF(230, 172, 320, 70), Qt::TextWordWrap, QStringLiteral("找不到打印机“三楼-彩色”。请检查打印机是否开机，或者换一台打印机。"));
+    p.setBrush(QColor("#2F6FEB"));
+    p.setPen(Qt::NoPen);
+    p.drawRoundedRect(QRectF(470, 268, 80, 32), 6, 6);
+    p.setPen(Qt::white);
+    p.drawText(QRectF(470, 268, 80, 32), Qt::AlignCenter, QStringLiteral("确定"));
+    p.end();
+    return image;
+}
+
+// Marks on samplePhoto(): the error circled, an arrow to it, a word, the printer name hidden.
+QList<Markup::Mark> sampleMarks(qreal unit = 1)
+{
+    auto mark = [unit](Markup::Tool kind, int color, QVector<QPointF> points, const QString &text = QString()) {
+        Markup::Mark m;
+        m.kind = kind;
+        m.color = Markup::colors().value(color);
+        m.points = points;
+        m.text = text;
+        m.unit = unit;
+        return m;
+    };
+    return {mark(Markup::Tool::Box, 0, {QPointF(176, 126), QPointF(560, 250)}),
+            mark(Markup::Tool::Arrow, 0, {QPointF(80, 330), QPointF(170, 250)}),
+            mark(Markup::Tool::Text, 0, {QPointF(30, 340)}, QStringLiteral("是这个吗？")),
+            mark(Markup::Tool::Mosaic, 0, {QPointF(318, 172), QPointF(392, 194)})};
+}
 } // namespace
 
 int main(int argc, char *argv[])
@@ -176,6 +230,8 @@ int main(int argc, char *argv[])
     const QCommandLineOption demoOpt("demo", "Walk fast and visit at every screen edge (for testing).");
     const QCommandLineOption noteOpt("send-note", "Testing: shortly after start, send this note to a computer in the group.", "text");
     const QCommandLineOption testNoteOpt("test-note", "Testing: \"seconds:text\" send a note to a computer in the group then (the pet may be out).", "spec");
+    const QCommandLineOption testAskSnapOpt("test-ask-snapshot", "Testing: \"seconds:text\" ask a computer in the group for a screenshot then.", "spec");
+    const QCommandLineOption testPhotoOpt("test-photo", "Testing: \"seconds:caption\" send a sample screenshot to a computer in the group then.", "spec");
     const QCommandLineOption summonOpt("summon-after", "Testing: invite the pet of the first computer in the group after N seconds.", "seconds");
     const QCommandLineOption logOpt("log", "Also append log lines to this file.", "file");
     const QCommandLineOption quitOpt("quit-after", "Testing: quit after N seconds.", "seconds");
@@ -269,7 +325,7 @@ int main(int argc, char *argv[])
     const QCommandLineOption testRepeatOpt("test-reminder-repeat", "Testing: the --test-reminder repeats: daily, weekdays or every:N.", "repeat");
     parser.addOptions({testNudgeOpt, testClipOpt, testReminderOpt, testRepeatOpt});
     parser.addOptions({nameOpt, portOpt, profileOpt, colorOpt, petOpt, demoOpt,
-                       noteOpt, testNoteOpt, summonOpt, logOpt, quitOpt, sheetOpt, previewOpt, spritesOpt, sizeOpt,
+                       noteOpt, testNoteOpt, testPhotoOpt, testAskSnapOpt, summonOpt, logOpt, quitOpt, sheetOpt, previewOpt, spritesOpt, sizeOpt,
                        pairWithOpt, autoConfirmOpt, sendFileOpt, autoAcceptOpt, downloadOpt, diagnoseOpt});
     if (parser.parse(rawArgs)) {
         if (parser.isSet("help"))
@@ -349,32 +405,76 @@ int main(int argc, char *argv[])
 
         // sticky notes
         {
-            StickyNote shortNote(QStringLiteral("书房电脑"), QStringLiteral("晚上一起吃饭？七点楼下见～"),
+            StickyNote shortNote(QStringLiteral("书房电脑"), QStringLiteral("晚上一起吃饭？七点楼下见～[开饭啦]"),
                                  QDateTime::currentDateTime(), true);
             StickyNote longNote(QStringLiteral("UOS 笔记本"),
                                 QStringLiteral("会议改到下午三点了，记得带上周的报表。顺便帮我看看打印机是不是又卡纸了，谢谢！"),
                                 QDateTime::currentDateTime().addDays(-1), false);
+            const QString samplePath = QDir::temp().filePath("lanpet-render-photo.png");
+            samplePhoto().save(samplePath);
+            StickyNote photoNote(QStringLiteral("前台电脑"), QStringLiteral("打印的时候弹出这个，是哪里设置不对？"),
+                                 QDateTime::currentDateTime(), true, samplePath);
             QList<QPixmap> noteShots;
-            for (StickyNote *n : {&shortNote, &longNote}) {
+            for (StickyNote *n : {&shortNote, &longNote, &photoNote}) {
                 n->setAttribute(Qt::WA_DontShowOnScreen);
                 n->show();
                 noteShots << n->grab();
                 n->hide();
             }
+            QFile::remove(samplePath);
             const qreal ndpr = noteShots[0].devicePixelRatio();
-            const int w0 = noteShots[0].width() / ndpr, w1 = noteShots[1].width() / ndpr;
-            const int h = qMax(noteShots[0].height(), noteShots[1].height()) / ndpr;
-            QImage notesSheet(QSize(w0 + w1 + 30, h + 20) * ndpr, QImage::Format_ARGB32_Premultiplied);
+            int sheetW = 10, h = 0;
+            for (const QPixmap &shot : qAsConst(noteShots)) {
+                sheetW += int(shot.width() / ndpr) + 10;
+                h = qMax(h, int(shot.height() / ndpr));
+            }
+            QImage notesSheet(QSize(sheetW, h + 20) * ndpr, QImage::Format_ARGB32_Premultiplied);
             notesSheet.setDevicePixelRatio(ndpr);
             QPainter np(&notesSheet);
             QLinearGradient nbg(0, 0, notesSheet.width(), notesSheet.height());
             nbg.setColorAt(0, QColor("#DCE6EF"));
             nbg.setColorAt(1, QColor("#EFE4D8"));
             np.fillRect(QRectF(0, 0, notesSheet.width(), notesSheet.height()), nbg);
-            np.drawPixmap(10, 10, noteShots[0]);
-            np.drawPixmap(20 + w0, 10, noteShots[1]);
+            int x = 10;
+            for (const QPixmap &shot : qAsConst(noteShots)) {
+                np.drawPixmap(x, 10, shot);
+                x += int(shot.width() / ndpr) + 10;
+            }
             np.end();
             if (!notesSheet.save(out.left(out.size() - 4) + "-notes.png"))
+                return 1;
+        }
+
+        // 截图: the cover with a selection, marks and the toolbar; "在图上回复"
+        {
+            QImage desk(1180, 700, QImage::Format_RGB32);
+            QPainter dp(&desk);
+            QLinearGradient dbg(0, 0, desk.width(), desk.height());
+            dbg.setColorAt(0, QColor("#5B7FA6"));
+            dbg.setColorAt(1, QColor("#A9C2D9"));
+            dp.fillRect(desk.rect(), dbg);
+            const QPoint at(230, 90);
+            dp.drawImage(at, samplePhoto());
+            dp.end();
+            const QImage photo = samplePhoto();
+            QImage cover = Snapshot::previewCover(desk, QRect(at, photo.size()), sampleMarks(),
+                                                        {{QStringLiteral("x"), QStringLiteral("前台电脑")},
+                                                         {QStringLiteral("y"), QStringLiteral("书房电脑")}});
+            Ux::CardDialog *reply = Snapshot::replyDialog(photo, QStringLiteral("前台电脑"), QStringLiteral("小橘"), {});
+            reply->setAttribute(Qt::WA_DontShowOnScreen);
+            reply->show();
+            QImage replyShot = reply->grab().toImage();
+            reply->close();
+            cover.setDevicePixelRatio(1); // laid out in real pixels
+            replyShot.setDevicePixelRatio(1);
+            QImage snapSheet(QSize(qMax(cover.width(), replyShot.width()) + 20, cover.height() + replyShot.height() + 30),
+                             QImage::Format_ARGB32_Premultiplied);
+            snapSheet.fill(QColor("#E6EBF0"));
+            QPainter ssp(&snapSheet);
+            ssp.drawImage(10, 10, cover);
+            ssp.drawImage(10, cover.height() + 20, replyShot);
+            ssp.end();
+            if (cover.isNull() || !snapSheet.save(out.left(out.size() - 4) + "-snapshot.png"))
                 return 1;
         }
 
@@ -680,7 +780,7 @@ int main(int argc, char *argv[])
             return transfers.handle(message, senderId);
         if (type.startsWith("pack-"))
             return petSync.handle(message, senderId);
-        if (type == "nudge" || type == "clip" || type == "reminder")
+        if (type == "nudge" || type == "clip" || type == "reminder" || type == "snap-ask")
             return courier.handle(message, senderId);
         if (yard.handles(type))
             return yard.handle(message, senderId);
@@ -700,6 +800,12 @@ int main(int argc, char *argv[])
     QObject::connect(&yard, &Yard::noteDelivered, &notes,
                      [&notes](const QString &fromId, const QString &fromName, const QString &text, const QPoint &near) {
                          notes.add(fromId, fromName, text, near);
+                     });
+    QObject::connect(&yard, &Yard::photoDelivered, &notes,
+                     [&notes](const QString &fromId, const QString &fromName, const QString &caption,
+                              const QJsonObject &photo, const QPoint &near) {
+                         if (!notes.addPhoto(fromId, fromName, caption, photo, near))
+                             notes.add(fromId, fromName, Snapshot::legacyText(caption), near);
                      });
     QObject::connect(&notes, &NoteBoard::replyRequested, &pet, [&](const QString &peerId, const QString &peerName) {
         if (!discovery.find(peerId, nullptr)) {
@@ -1020,6 +1126,70 @@ int main(int argc, char *argv[])
             courier.nudge(peerId, text);
     });
     menu->insertMenu(afterFile, nudgeMenu);
+    // 截图: pick part of a screen, then copy, save, or have the pet carry it as a photo note
+    auto sendPhoto = [&](const QImage &image, const QString &peerId, const QString &caption) {
+        QString error;
+        const QJsonObject photo = Snapshot::encode(image, &error);
+        if (photo.isEmpty()) {
+            Ux::message(QStringLiteral("截图送不了"), error, true);
+            return;
+        }
+        yard.whenFree([&pet, peerId, photo, caption] { return pet.sendPhoto(peerId, photo, caption); });
+    };
+    QObject::connect(&notes, &NoteBoard::photoReplyRequested, &pet,
+                     [&](const QString &peerId, const QString &peerName, const QString &photoPath) {
+                         if (!discovery.find(peerId, nullptr)) {
+                             Ux::message(QStringLiteral("暂时没法回复"), QStringLiteral("「%1」现在不在线。").arg(peerName));
+                             return;
+                         }
+                         Snapshot::replyOn(photoPath, peerName, pet.petName(),
+                                           [sendPhoto, peerId](const QImage &image, const QString &caption) {
+                                               sendPhoto(image, peerId, caption);
+                                           });
+                     });
+    auto snapOptions = [&] {
+        Snapshot::Options o;
+        for (const PeerInfo &peer : discovery.peers())
+            o.peers << Snapshot::Peer{peer.id, peer.name};
+        o.petName = pet.petName();
+        o.badge = settings.value("snapshot/badge", false).toBool();
+        o.badgeChanged = [&settings](bool on) { settings.setValue("snapshot/badge", on); };
+        return o;
+    };
+    QAction *snapAction = new QAction(Ux::icon(Ux::Icon::Camera), QStringLiteral("截图…"), menu);
+    menu->insertAction(afterFile, snapAction);
+    QObject::connect(snapAction, &QAction::triggered, &yard, [&] {
+        // let the menu fade first, or it is in the picture
+        QTimer::singleShot(250, &yard, [&] { Snapshot::start(snapOptions(), sendPhoto); });
+    });
+    // 请人截图: they agree and pick what to show; only then their pet brings it
+    QAction *askSnapAction = new QAction(Ux::icon(Ux::Icon::Camera), QStringLiteral("请人截图…"), menu);
+    menu->insertAction(afterFile, askSnapAction);
+    QObject::connect(askSnapAction, &QAction::triggered, &courier, [&] {
+        const QString peerId = pickPeer(QStringLiteral("请谁截图？"), QStringLiteral("对方同意后自己选截哪里"));
+        if (peerId.isEmpty())
+            return;
+        PeerInfo peer;
+        discovery.find(peerId, &peer);
+        const QString text = Ux::askText(QStringLiteral("请「%1」截图").arg(peer.name), QStringLiteral("说说想看什么"),
+                                         QStringLiteral("帮我截个图看看"), 60, QStringLiteral("请他截"),
+                                         QStringLiteral("比如：打印机报错的那个窗口"));
+        if (!text.isEmpty())
+            courier.askSnapshot(peerId, text);
+    });
+    QObject::connect(&courier, &Courier::snapshotAsked, &yard,
+                     [&](const QString &fromId, const QString &fromName, const QString &text) {
+                         PeerInfo peer;
+                         if (!discovery.find(fromId, &peer)) {
+                             Ux::message(QStringLiteral("没法送过去"), QStringLiteral("「%1」现在不在线。").arg(fromName));
+                             return;
+                         }
+                         Snapshot::Options o = snapOptions();
+                         o.peers = {Snapshot::Peer{peer.id, peer.name}};
+                         o.ask = text.isEmpty() ? QStringLiteral("「%1」请你截个图").arg(peer.name)
+                                                : QStringLiteral("「%1」请你截图：%2").arg(peer.name, text);
+                         QTimer::singleShot(300, &yard, [o, sendPhoto] { Snapshot::start(o, sendPhoto); });
+                     });
     QAction *clipAction = new QAction(Ux::icon(Ux::Icon::Clip), QStringLiteral("发送剪贴板…"), menu);
     menu->insertAction(afterFile, clipAction);
     QObject::connect(clipAction, &QAction::triggered, &courier, [&] {
@@ -1622,6 +1792,26 @@ int main(int argc, char *argv[])
         const QString text = spec.mid(colon + 1);
         QTimer::singleShot(spec.left(colon).toInt() * 1000, &yard,
                            [&yard, &pet, text] { yard.whenFree([&pet, text] { return pet.sendNote(QString(), text); }); });
+    }
+    for (const QString &spec : parser.values(testAskSnapOpt)) {
+        const int colon = spec.indexOf(':');
+        const QString text = spec.mid(colon + 1);
+        QTimer::singleShot(spec.left(colon).toInt() * 1000, &courier, [&discovery, &courier, text] {
+            const QList<PeerInfo> peers = discovery.peers();
+            if (!peers.isEmpty())
+                courier.askSnapshot(peers.first().id, text);
+        });
+    }
+    for (const QString &spec : parser.values(testPhotoOpt)) {
+        const int colon = spec.indexOf(':');
+        const QString caption = spec.mid(colon + 1);
+        QTimer::singleShot(spec.left(colon).toInt() * 1000, &yard, [&yard, &pet, caption] {
+            Markup marks;
+            for (const Markup::Mark &m : sampleMarks())
+                marks.add(m);
+            const QJsonObject photo = Snapshot::encode(marks.render(samplePhoto()));
+            yard.whenFree([&pet, photo, caption] { return pet.sendPhoto(QString(), photo, caption); });
+        });
     }
     if (parser.isSet(noteOpt)) {
         const QString text = parser.value(noteOpt);

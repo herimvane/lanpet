@@ -590,6 +590,20 @@ QPixmap renderIcon(Ux::Icon which, int size, qreal dpr)
         p.drawLine(QPointF(6.5, 9), QPointF(11.5, 9));
         p.drawLine(QPointF(6.5, 12), QPointF(10, 12));
         break;
+    case Ux::Icon::Camera: { // body with a bump on top, lens in the middle
+        QPainterPath c(QPointF(2.5, 6.5));
+        c.lineTo(5.8, 6.5);
+        c.lineTo(7, 4.5);
+        c.lineTo(11, 4.5);
+        c.lineTo(12.2, 6.5);
+        c.lineTo(15.5, 6.5);
+        c.lineTo(15.5, 14.5);
+        c.lineTo(2.5, 14.5);
+        c.closeSubpath();
+        p.drawPath(c);
+        p.drawEllipse(QPointF(9, 10.4), 2.5, 2.5);
+        break;
+    }
     case Ux::Icon::Clock:
         p.drawEllipse(QPointF(9, 9), 6.5, 6.5);
         p.drawPolyline(QPolygonF() << QPointF(9, 5.5) << QPointF(9, 9) << QPointF(11.6, 10.6));
@@ -822,6 +836,11 @@ private:
 QIcon icon(Icon which)
 {
     return QIcon(new VectorIconEngine(which));
+}
+
+QString dialogStyleSheet()
+{
+    return cardStyle();
 }
 
 void styleMenu(QMenu *menu)

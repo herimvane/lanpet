@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.13)   # UOS V20 ships CMake 3.13
-project(lanpet VERSION 1.2.0 LANGUAGES C CXX)
+project(lanpet VERSION 1.3.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -35,6 +35,10 @@ add_executable(lanpet WIN32 MACOSX_BUNDLE
     src/Discovery.cpp
     src/Emoji.cpp
     src/Emoji.h
+    src/Markup.cpp
+    src/Markup.h
+    src/Snapshot.cpp
+    src/Snapshot.h
     src/Discovery.h
     src/Kitten.cpp
     src/Kitten.h

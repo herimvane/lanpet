@@ -26,6 +26,9 @@ public:
 
     // senders
     void nudge(const QString &peerId, const QString &text);
+    // "请人截图": ask that computer to take a screenshot for us. Nothing is taken there unless
+    // its user agrees and picks what to show; then their pet brings it (see Snapshot).
+    void askSnapshot(const QString &peerId, const QString &text);
     void sendClipboard(const QString &peerId, bool askFirst = true);
     void sendClip(const QString &peerId, const QJsonObject &clip); // {kind: text|link|image, ...}
     // empty peerId: myself; repeat: "" once, "daily", "weekdays" or "every:N" (minutes)
@@ -39,7 +42,7 @@ public:
     void petArrived(const QString &token, const QPoint &near);
     bool reminderWaiting(const QString &token) const; // not shown yet
 
-    // receiver (types "nudge", "clip", "reminder")
+    // receiver (types "nudge", "clip", "reminder", "snap-ask")
     QJsonObject handle(const QJsonObject &message, const QString &senderId);
 
     QList<QWidget *> previewToasts(); // sample toasts (not shown) for --render-ui
@@ -49,6 +52,7 @@ signals:
     void bringReminder(const QString &token, const QString &line); // a reminder is due: the pet should come
     void reminderClosed(const QString &token);                     // its card was closed: the pet may go
     void remindersChanged();
+    void snapshotAsked(const QString &fromId, const QString &fromName, const QString &text); // they said yes: start 截图
     void notify(const QString &text);
 
 private:
@@ -68,6 +72,7 @@ private:
 
     void present(QWidget *toast, int autoCloseMs = 0);
     void showNudge(const QString &fromId, const QString &fromName, const QString &text);
+    void showSnapAsk(const QString &fromId, const QString &fromName, const QString &text);
     void showClip(const QString &fromName, const QJsonObject &clip);
 
     PeerLink *m_link;

@@ -99,6 +99,7 @@ void Yard::wire(PetWidget *pet)
                 });
     else
         connect(pet, &PetWidget::noteDelivered, this, &Yard::noteDelivered);
+    connect(pet, &PetWidget::photoDelivered, this, &Yard::photoDelivered);
     connect(pet, &PetWidget::parcelDelivered, this, &Yard::parcelDelivered);
     connect(pet, &PetWidget::pollAsk, this, &Yard::pollAsk);
     connect(pet, &PetWidget::filesDropped, this, &Yard::filesDropped);

@@ -2,6 +2,8 @@
 
 #include "Ux.h"
 
+#include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QFrame>
 #include <QGridLayout>
@@ -18,7 +20,10 @@
 #include <QTextEdit>
 #include <QTextFragment>
 #include <QTextImageFormat>
+#include <QStandardPaths>
 #include <QToolButton>
+#include <QUrl>
+#include <QtMath>
 
 namespace Emoji {
 
@@ -45,6 +50,49 @@ QString idOfImage(const QString &name)
     if (!name.startsWith(QStringLiteral(":/emoji/")) || !name.endsWith(QStringLiteral(".png")))
         return {};
     return name.mid(8, name.size() - 12);
+}
+
+// Text in Qt draws an image scaled without smoothing (Qt 5.11, as on UOS, most of all): the
+// 96-pixel art shrunk to 22 is jagged and blurred. So the art is scaled smoothly beforehand to
+// exactly the pixels it takes up, and drawing it is a plain copy.
+QImage sharpImage(const QString &id, int side)
+{
+    static QHash<QString, QImage> cache;
+    const QString key = id + '/' + QString::number(side);
+    auto it = cache.constFind(key);
+    if (it != cache.constEnd())
+        return *it;
+    QImage image(path(id));
+    if (!image.isNull())
+        image = image.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    cache.insert(key, image);
+    return image;
+}
+
+int sideFor(int px, qreal dpr)
+{
+    return qMax(1, qCeil(px * qMax<qreal>(1, dpr)));
+}
+
+// For QLabel, which cannot be handed images: the same, as files in the cache folder.
+QString sharpFile(const QString &id, int px)
+{
+    const int side = sideFor(px, qApp->devicePixelRatio());
+    static QHash<QString, QString> files;
+    const QString key = id + '/' + QString::number(side);
+    auto it = files.constFind(key);
+    if (it != files.constEnd())
+        return *it;
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    if (dir.isEmpty())
+        dir = QDir::tempPath() + QStringLiteral("/lanpet");
+    dir += QStringLiteral("/emoji-%1-%2").arg(QCoreApplication::applicationVersion()).arg(side); // new art, new folder
+    const QString file = dir + '/' + id + QStringLiteral(".png");
+    QString result = path(id); // falls back to the art itself
+    if (QFile::exists(file) || (QDir().mkpath(dir) && sharpImage(id, side).save(file)))
+        result = file;
+    files.insert(key, result);
+    return result;
 }
 
 } // namespace
@@ -83,7 +131,7 @@ QString toHtml(const QString &text, int px)
             continue; // not an emoji: stays text
         plain(text.mid(at, m.capturedStart() - at));
         html += QStringLiteral("<img src=\"%1\" width=\"%2\" height=\"%2\" style=\"vertical-align: middle\">")
-                    .arg(path(id))
+                    .arg(QUrl::fromLocalFile(sharpFile(id, px)).toString().toHtmlEscaped())
                     .arg(px);
         at = m.capturedEnd();
     }
@@ -134,8 +182,14 @@ QString text(const QTextEdit *edit)
 
 void insert(QTextEdit *edit, const Entry &emoji)
 {
+    // the document gets the art at exactly this size; the name stays the art's own (see text())
+    const QString name = path(emoji.id);
+    const QImage sharp = sharpImage(emoji.id, sideFor(kEditPx, edit->devicePixelRatioF()));
+    // Qt looks a ":/" name up as "qrc:/..." (Qt 5.11 does, at least), so under both
+    edit->document()->addResource(QTextDocument::ImageResource, QUrl(name), sharp);
+    edit->document()->addResource(QTextDocument::ImageResource, QUrl(QStringLiteral("qrc") + name), sharp);
     QTextImageFormat image;
-    image.setName(path(emoji.id));
+    image.setName(name);
     image.setWidth(kEditPx);
     image.setHeight(kEditPx);
     image.setVerticalAlignment(QTextCharFormat::AlignMiddle);

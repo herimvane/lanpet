@@ -52,8 +52,9 @@ QFont monoFont(int pixelSize, int weight = QFont::Normal); // Geist Mono: digits
 void setMascot(const QPixmap &frame);   // a sprite frame; cropped to the kitten
 QPixmap mascot(int size);               // round kitten avatar (only the kitten's own places use it)
 
-enum class Icon { Note, File, Summon, Spawn, Layout, Rename, Pair, Unpair, Quit, Folder, Warning, Bell, Clip, Clock, Close, Swap, Poll, Broadcast };
+enum class Icon { Note, File, Summon, Spawn, Layout, Rename, Pair, Unpair, Quit, Folder, Warning, Bell, Clip, Clock, Close, Swap, Poll, Broadcast, Camera };
 QIcon icon(Icon which);
+QString dialogStyleSheet(); // what the dialogs use (buttons by role, inputs): for panels outside them
 void styleMenu(QMenu *menu);            // rounded corners (the stylesheet draws the rest)
 
 // A frameless dialog: title (+ one optional line of secondary text), a body, and a row of

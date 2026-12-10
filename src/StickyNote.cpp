@@ -1,11 +1,17 @@
 #include "StickyNote.h"
 
 #include "Emoji.h"
+#include "Snapshot.h"
 #include "Ux.h"
 
 #include <QPointer>
 
 #include <QDebug>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QImage>
+#include <QApplication>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -18,6 +24,7 @@
 #include <QRandomGenerator>
 #include <QScreen>
 #include <QSettings>
+#include <QSet>
 #include <QUuid>
 #include <QVBoxLayout>
 
@@ -25,6 +32,8 @@ namespace {
 const int kShadow = 14;  // transparent margin for the shadow
 const int kTapeRoom = 12; // extra room above the paper for the tape
 const int kTextWidth = 230;
+const int kPhotoWidth = 260; // the print of a screenshot fits in this
+const int kPhotoHeight = 190;
 
 const char *kStyle = R"(
     QLabel { background: transparent; color: #4A3427; }
@@ -42,6 +51,8 @@ const char *kStyle = R"(
         border-radius: 11px; background: transparent; color: #B59866; border: none; font-size: 12pt; font-weight: 400;
     }
     QPushButton#close:hover { background: rgba(255, 255, 255, 160); color: #4A3427; }
+    QPushButton#photo { border: 5px solid #FFFFFF; border-bottom-width: 9px; background: #FFFFFF; padding: 0; border-radius: 2px; }
+    QPushButton#photo:hover { border-color: #FFF9E6; background: #FFF9E6; }
 )";
 } // namespace
 
@@ -49,7 +60,7 @@ const char *kStyle = R"(
 // StickyNote
 
 StickyNote::StickyNote(const QString &fromName, const QString &text, const QDateTime &time, bool canReply,
-                       QWidget *parent)
+                       const QString &photoPath, QWidget *parent)
     : QWidget(parent, Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::NoDropShadowWindowHint)
     , m_tapeAngle(-6 + QRandomGenerator::global()->bounded(12))
 {
@@ -75,14 +86,48 @@ StickyNote::StickyNote(const QString &fromName, const QString &text, const QDate
     header->addWidget(close, 0, Qt::AlignTop);
     outer->addLayout(header);
 
-    auto *body = Emoji::messageLabel(text, 26); // selectable, so it can be copied
-    body->setObjectName("body");
-    body->setFixedWidth(kTextWidth);
-    outer->addWidget(body);
+    if (!photoPath.isEmpty()) { // a little print of the screenshot; click for the real thing
+        const QImage image(photoPath);
+        auto *photo = new QPushButton;
+        photo->setObjectName("photo");
+        photo->setCursor(Qt::PointingHandCursor);
+        if (image.isNull()) {
+            photo->setText(QStringLiteral("（截图找不到了）"));
+            photo->setEnabled(false);
+        } else {
+            const qreal dpr = qApp->devicePixelRatio();
+            const QSize box = QSize(kPhotoWidth, kPhotoHeight) * dpr;
+            QPixmap print = QPixmap::fromImage(image.width() > box.width() || image.height() > box.height()
+                                                   ? image.scaled(box, Qt::KeepAspectRatio, Qt::SmoothTransformation)
+                                                   : image);
+            print.setDevicePixelRatio(dpr);
+            photo->setIcon(QIcon(print));
+            photo->setIconSize(print.size() / dpr);
+            photo->setToolTip(QStringLiteral("点开看大图"));
+            const QString title = QStringLiteral("来自 %1 的截图").arg(fromName);
+            connect(photo, &QPushButton::clicked, this, [photoPath, title] { Snapshot::view(photoPath, title); });
+        }
+        outer->addWidget(photo, 0, Qt::AlignHCenter);
+    }
+
+    if (!text.isEmpty() || photoPath.isEmpty()) {
+        auto *body = Emoji::messageLabel(text, 26); // selectable, so it can be copied
+        body->setObjectName("body");
+        body->setFixedWidth(photoPath.isEmpty() ? kTextWidth : kPhotoWidth + 10);
+        outer->addWidget(body);
+    }
 
     auto *footer = new QHBoxLayout;
     footer->setSpacing(8);
     footer->addStretch();
+    if (canReply && !photoPath.isEmpty()) {
+        auto *markReply = new QPushButton(QStringLiteral("在图上回复"));
+        markReply->setObjectName("reply");
+        markReply->setCursor(Qt::PointingHandCursor);
+        markReply->setToolTip(QStringLiteral("在这张截图上圈出来、写几个字，再送回去"));
+        connect(markReply, &QPushButton::clicked, this, &StickyNote::photoReplyClicked);
+        footer->addWidget(markReply);
+    }
     if (canReply) {
         auto *reply = new QPushButton(QStringLiteral("回复"));
         reply->setObjectName("reply");
@@ -230,10 +275,12 @@ void NoteBoard::restore()
         note.time = QDateTime::fromString(m_settings->value("time").toString(), Qt::ISODate);
         note.pos = m_settings->value("pos").toPoint();
         note.key = m_settings->value("key").toString();
-        if (!note.id.isEmpty() && !note.text.isEmpty())
+        note.photo = m_settings->value("photo").toString();
+        if (!note.id.isEmpty() && (!note.text.isEmpty() || !note.photo.isEmpty()))
             m_notes << note;
     }
     m_settings->endArray();
+    dropUnusedPhotos();
     if (!m_notes.isEmpty())
         qInfo().noquote() << "notes: restored" << m_notes.size() << "sticky note(s)";
     for (const Note &note : qAsConst(m_notes))
@@ -250,9 +297,38 @@ void NoteBoard::add(const QString &fromId, const QString &fromName, const QStrin
     note.fromName = fromName;
     note.text = text;
     note.time = QDateTime::currentDateTime();
+    place(note, near);
+}
 
+bool NoteBoard::addPhoto(const QString &fromId, const QString &fromName, const QString &caption,
+                         const QJsonObject &photo, const QPoint &near)
+{
+    QByteArray bytes;
+    if (Snapshot::decode(photo, &bytes).isNull())
+        return false;
+    Note note;
+    note.id = QUuid::createUuid().toString().mid(1, 36);
+    note.fromId = fromId;
+    note.fromName = fromName;
+    note.text = caption;
+    note.time = QDateTime::currentDateTime();
+    QDir().mkpath(photoDir());
+    note.photo = photoDir() + "/" + note.id + "." + photo.value("format").toString();
+    QFile file(note.photo);
+    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size()) {
+        qWarning().noquote() << "notes: could not keep the photo in" << note.photo;
+        return false;
+    }
+    file.close();
+    place(note, near);
+    return true;
+}
+
+void NoteBoard::place(Note &note, const QPoint &near)
+{
+    const QString fromName = note.fromName;
     // Above the kitten's head; later notes step aside so none is hidden.
-    StickyNote probe(fromName, text, note.time, true);
+    StickyNote probe(fromName, note.text, note.time, true, note.photo);
     const QSize size = probe.size();
     const int step = (m_notes.size() % 6) * 28;
     QPoint pos(near.x() - size.width() / 2 + step, near.y() - size.height() - 6 - step);
@@ -264,13 +340,14 @@ void NoteBoard::add(const QString &fromId, const QString &fromName, const QStrin
 
     m_notes << note;
     save();
-    qInfo().noquote() << "notes: stuck a note from" << fromName << "at" << pos.x() << pos.y();
+    qInfo().noquote() << "notes: stuck a" << (note.photo.isEmpty() ? "note" : "photo note") << "from" << fromName
+                      << "at" << pos.x() << pos.y();
     show(note, true);
 }
 
 void NoteBoard::show(const Note &note, bool animate)
 {
-    auto *w = new StickyNote(note.fromName, note.text, note.time, !note.fromId.isEmpty());
+    auto *w = new StickyNote(note.fromName, note.text, note.time, !note.fromId.isEmpty(), note.photo);
     // keep restored notes on a visible screen (monitors may have changed)
     QPoint pos = note.pos;
     QScreen *screen = QGuiApplication::screenAt(pos + QPoint(20, 20));
@@ -315,6 +392,11 @@ void NoteBoard::show(const Note &note, bool animate)
             if (n.id == id)
                 emit replyRequested(n.fromId, n.fromName);
     });
+    connect(w, &StickyNote::photoReplyClicked, this, [this, id] {
+        for (const Note &n : qAsConst(m_notes))
+            if (n.id == id)
+                emit photoReplyRequested(n.fromId, n.fromName, n.photo);
+    });
 
     if (animate)
         w->popIn();
@@ -336,7 +418,28 @@ void NoteBoard::save()
         m_settings->setValue("time", n.time.toString(Qt::ISODate));
         m_settings->setValue("pos", n.pos);
         m_settings->setValue("key", n.key);
+        m_settings->setValue("photo", n.photo);
     }
     m_settings->endArray();
     m_settings->sync();
+}
+
+// Next to the settings file, so each profile (and each test's config folder) has its own.
+QString NoteBoard::photoDir() const
+{
+    const QFileInfo ini(m_settings->fileName());
+    return ini.absolutePath() + "/" + ini.completeBaseName() + "-photos";
+}
+
+// Torn-off notes keep their picture until the next start (so "撤销" can bring it back).
+void NoteBoard::dropUnusedPhotos()
+{
+    QSet<QString> used;
+    for (const Note &n : qAsConst(m_notes))
+        if (!n.photo.isEmpty())
+            used << QFileInfo(n.photo).fileName();
+    QDir dir(photoDir());
+    for (const QString &name : dir.entryList(QDir::Files))
+        if (!used.contains(name))
+            dir.remove(name);
 }
